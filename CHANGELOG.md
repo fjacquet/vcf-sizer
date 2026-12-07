@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Shared links (`?c=`) now skip the landing page: `main.ts` tested for `s=` instead of `c=`.
+- A shared link that cannot be loaded (empty, corrupt, or failing validation) shows a dismissible notice instead of silently loading defaults.
+- Shared-link inputs are bounded (VM count, per-VM sizes, host specs, 50 domains max, names truncated to 64 characters) and unknown appliance sizes are dropped, so a crafted link can no longer crash or freeze the app.
+- Absurd sizes (for example a typo in the VM count) no longer build millions of cluster rows: past 1000 clusters per site the per-cluster list is skipped, cluster counts stay exact, and an error explains the size is not realistic.
+
+### Changed
+
+- Build tools (`vite`, `tailwindcss`, `@tailwindcss/*`, `@vitejs/plugin-vue`) moved to `devDependencies`; expired `image-size` OSV waivers removed.
+- `addDomain` / `duplicateDomain` stop at 50 workload domains.
+
+### Removed
+
+- Unused `calcStorage`, legacy `engine/validation.ts` (its two live constants moved to `engine/mgmt/constants.ts`), placeholder test, and the unused `vue-router` and `@types/dompurify` dependencies.
+
 ### Security
 
 - Full npm refresh: `source-map-js` 1.2.2 (GHSA-68fv-2mgg-jv7q); `postcss-selector-parser` forced to 7.1.6 under `@tailwindcss/typography` via `overrides` (GHSA-rj75-hqrm-r3gf).
