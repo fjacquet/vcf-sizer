@@ -59,4 +59,19 @@ describe('splitIntoClusters', () => {
     const simple = splitIntoClusters(inp({ demandHostsPerSite: 10, deploymentMode: 'simple', storageType: 'vsan-esa', hostFailuresToTolerate: 0 }))
     expect(simple.hostsPerCluster).toBe(10)
   })
+
+  it('absurd demand returns fast without listing clusters (guard)', () => {
+    const t0 = performance.now()
+    const r = splitIntoClusters(inp({ demandHostsPerSite: 1e9, deploymentMode: 'ha', storageType: 'vsan-esa' }))
+    expect(performance.now() - t0).toBeLessThan(100)
+    expect(r.clusters).toHaveLength(0)
+    expect(r.clustersListed).toBe(false)
+    expect(r.clusterCountPerSite).toBe(Math.ceil(1e9 / (64 - 1)))
+  })
+
+  it('normal demand lists every cluster', () => {
+    const r = splitIntoClusters(inp({ demandHostsPerSite: 200, deploymentMode: 'ha', storageType: 'vsan-esa' }))
+    expect(r.clustersListed).toBe(true)
+    expect(r.clusters).toHaveLength(r.clusterCountPerSite)
+  })
 })

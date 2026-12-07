@@ -8,6 +8,7 @@
 
 import type { ClusterSplitInputs, ClusterSplitResult, ClusterBreakdown, ClusterSite } from './types'
 import {
+  MAX_LISTED_CLUSTERS_PER_SITE,
   MAX_HOSTS_PER_VSAN_CLUSTER,
   MAX_HOSTS_PER_VSAN_STRETCHED_SITE,
   MAX_HOSTS_PER_VSPHERE_CLUSTER,
@@ -53,8 +54,10 @@ export function splitIntoClusters(inputs: ClusterSplitInputs): ClusterSplitResul
 
   const sites: ClusterSite[] = stretch ? ['preferred', 'secondary'] : ['single']
   const clusters: ClusterBreakdown[] = []
+  // Guard: an absurd size would build millions of rows and freeze the tab; counts above stay exact.
+  const clustersListed = clusterCountPerSite <= MAX_LISTED_CLUSTERS_PER_SITE
   let index = 0
-  for (const site of sites) {
+  for (const site of clustersListed ? sites : []) {
     for (let c = 0; c < clusterCountPerSite; c++) {
       clusters.push({
         index: index++,
@@ -74,6 +77,7 @@ export function splitIntoClusters(inputs: ClusterSplitInputs): ClusterSplitResul
     hostsPerSite,
     totalHosts,
     clusters,
+    clustersListed,
     exceedsSingleCluster: clusterCountPerSite > 1,
   }
 }

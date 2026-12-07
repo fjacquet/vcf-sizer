@@ -150,7 +150,10 @@
       "stretchParityRequired": "Die Management-Domain muss im Stretch-Cluster-Modus sein, wenn eine Workload-Domain gestreckt ist."
     },
     "fcPoolShortfall": "Der externe Speicherpool ist zu klein fuer den Workload-Bedarf. Erhoehen Sie die Pool-Kapazitaet oder reduzieren Sie den Workload.",
-    "workloadMultiCluster": "Der Bedarf uebersteigt einen einzelnen Cluster — diese Domaene wird pro Standort auf mehrere Cluster verteilt."
+    "workloadMultiCluster": "Der Bedarf uebersteigt einen einzelnen Cluster — diese Domaene wird pro Standort auf mehrere Cluster verteilt.",
+    "workload": {
+      "sizeImplausible": "Diese Groesse ist fuer die eingegebenen Werte nicht realistisch. Pruefen Sie VM-Anzahl, vCPU pro VM und Host-Spezifikationen."
+    }
   },
   "results": {
     "toolbar": {

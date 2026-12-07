@@ -12,6 +12,9 @@
 //  - configmax.broadcom.com vSphere 8/9: 96 hosts per (non-vSAN) vSphere cluster.
 
 /** Standard vSAN cluster (ESA & OSA) host maximum. */
+/** Above this many clusters per site the per-cluster list is skipped (counts stay exact). */
+export const MAX_LISTED_CLUSTERS_PER_SITE = 1000
+
 export const MAX_HOSTS_PER_VSAN_CLUSTER = 64
 
 /** vSAN stretched cluster: max data hosts PER SITE (20 + 20 + witness). */
