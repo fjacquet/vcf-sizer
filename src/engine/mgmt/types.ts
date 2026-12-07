@@ -11,6 +11,9 @@ import type {
 
 // ─── Sizing taxonomy ──────────────────────────────────────────────────────
 
+/** Planning workbook version. '9.1' = 9.1.0 (v1.9.1.001); '9.1.2' = v1.9.1.200. */
+export type VcfVersion = '9.1' | '9.1.2'
+
 export type MgmtProfile = 'lab' | 'standard' | 'large'
 
 export type ApplianceSize = 'tiny' | 'small' | 'medium' | 'large' | 'xlarge'
