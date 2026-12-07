@@ -2,7 +2,7 @@
 // hydrateFromUrl status contract: none / loaded / rejected (never throws, never half-applies)
 import LZString from 'lz-string'
 import { setActivePinia, createPinia } from 'pinia'
-import { hydrateFromUrl } from '@/composables/useUrlState'
+import { hydrateFromUrl, generateShareUrl } from '@/composables/useUrlState'
 import { useInputStore } from '@/stores/inputStore'
 
 function at(search: string) {
@@ -57,5 +57,33 @@ describe('hydrateFromUrl status', () => {
   it('input that makes lz-string throw (?c=y) -> rejected, no throw', () => {
     at('?c=y')
     expect(hydrateFromUrl()).toBe('rejected')
+  })
+})
+
+describe('hydrateFromUrl vcfVersion', () => {
+  it('link without vcfVersion loads as 9.1 (store default is 9.1.2)', () => {
+    at(`?c=${enc('{}')}`)
+    expect(hydrateFromUrl()).toBe('loaded')
+    expect(useInputStore().vcfVersion).toBe('9.1')
+  })
+  it('explicit 9.1.2 loads', () => {
+    at(`?c=${enc('{"vcfVersion":"9.1.2"}')}`)
+    expect(hydrateFromUrl()).toBe('loaded')
+    expect(useInputStore().vcfVersion).toBe('9.1.2')
+  })
+  it.each(['"9.2"', '9.1'])('vcfVersion %s -> rejected', (v) => {
+    at(`?c=${enc(`{"vcfVersion":${v}}`)}`)
+    expect(hydrateFromUrl()).toBe('rejected')
+  })
+  it('round trip through generateShareUrl keeps 9.1.2', () => {
+    const store = useInputStore()
+    store.vcfVersion = '9.1.2'
+    at('')
+    vi.stubGlobal('window', { location: { href: 'http://x/vcf-sizer/', search: '' } })
+    const url = new URL(generateShareUrl())
+    store.vcfVersion = '9.1'
+    vi.stubGlobal('window', { location: { search: url.search } })
+    hydrateFromUrl()
+    expect(store.vcfVersion).toBe('9.1.2')
   })
 })

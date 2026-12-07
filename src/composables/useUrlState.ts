@@ -6,7 +6,8 @@
 import LZString from 'lz-string' // DEFAULT import — not named exports (constraint #3)
 import { z } from 'zod'
 import { useInputStore } from '@/stores/inputStore'
-import { isValidApplianceSize } from '@/engine/mgmt/constants'
+import { isValidApplianceSize, VCF_VERSIONS } from '@/engine/mgmt/constants'
+import type { VcfVersion } from '@/engine/mgmt/types'
 import { createDefaultWorkloadDomain, MAX_WORKLOAD_DOMAINS, MAX_DOMAIN_NAME_LENGTH } from '@/engine/defaults'
 
 // ── Section 1: Schema definitions ─────────────────────────────────────────────
@@ -112,6 +113,9 @@ export const ManagementDomainSchema = z
 export const InputStateSchema = z
   .object({
     managementArchitecture: z.enum(['colocated', 'dedicated']).default('colocated'),
+    // Absent in links made before version support -> 9.1 (so their numbers never change).
+    // This differs on purpose from the store default (9.1.2) used by fresh sessions.
+    vcfVersion: z.enum(VCF_VERSIONS as [VcfVersion, ...VcfVersion[]]).default('9.1'),
     // Factory defaults required for nested schemas — .default({}) bypasses inner field defaults (Pitfall 1)
     managementDomain: ManagementDomainSchema.default(
       () => ManagementDomainSchema.parse({})
@@ -174,6 +178,7 @@ export function hydrateFromUrl(): HydrateStatus {
 
   // 3 structured assignments replace the old 20+ flat property assignments
   store.managementArchitecture = state.managementArchitecture
+  store.vcfVersion = state.vcfVersion
   store.managementDomain = { ...state.managementDomain }
   // Re-generate IDs on hydration — IDs from URL are not meaningful across sessions
   store.workloadDomains = state.workloadDomains.map(d => ({
@@ -195,6 +200,7 @@ export function generateShareUrl(): string {
   const store = useInputStore()
   const state = {
     managementArchitecture: store.managementArchitecture,
+    vcfVersion: store.vcfVersion,
     managementDomain: { ...store.managementDomain },
     workloadDomains: store.workloadDomains.map(({ id: _id, ...rest }) => rest),
   }

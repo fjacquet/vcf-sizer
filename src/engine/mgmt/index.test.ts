@@ -281,3 +281,15 @@ describe('calcManagementFull — workbook-parity snapshots (P6.4)', () => {
     expect(r.secondarySiteHosts).toBe(r.recommendedHostCount)
   })
 })
+
+describe('calcManagementFull — VCF version', () => {
+  it('9.1.2 totals more disk than 9.1 for the standard profile (vCenter/Automation disk grew)', () => {
+    const a = calcManagementFull(baseConfig(), [], '9.1')
+    const b = calcManagementFull(baseConfig(), [], '9.1.2')
+    expect(b.totalDiskGB).not.toBe(a.totalDiskGB)
+  })
+  it('omitted version equals 9.1', () => {
+    expect(calcManagementFull(baseConfig(), []).totalDiskGB)
+      .toBe(calcManagementFull(baseConfig(), [], '9.1').totalDiskGB)
+  })
+})

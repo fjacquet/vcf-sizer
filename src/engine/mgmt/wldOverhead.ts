@@ -11,7 +11,7 @@
 import { getApplianceSpec } from './constants'
 import { calcWorkloadDemand } from '../workload/demand'
 import { MIN_HOSTS_PER_CLUSTER } from '../workload/constants'
-import type { ApplianceLine, ApplianceSize } from './types'
+import type { ApplianceLine, ApplianceSize, VcfVersion } from './types'
 import type { WorkloadDomainConfig } from '../types'
 
 // Demand-driven model: host count is no longer a config field, it is an OUTPUT.
@@ -66,14 +66,14 @@ export function pickNsxSize(hostCount: number): ApplianceSize {
   return 'xlarge'
 }
 
-export function calcWldOverhead(wlds: readonly WorkloadDomainConfig[]): ApplianceLine[] {
+export function calcWldOverhead(wlds: readonly WorkloadDomainConfig[], version: VcfVersion = '9.1'): ApplianceLine[] {
   const lines: ApplianceLine[] = []
 
   for (const wld of wlds) {
     const perSiteHosts = estimatePerSiteHosts(wld)
     // vCenter: always nodeCount=1
     const vcSize = pickVcenterSize(wld.vmCount, perSiteHosts)
-    const vcSpec = getApplianceSpec('vcenter', vcSize)
+    const vcSpec = getApplianceSpec('vcenter', vcSize, version)
     lines.push({
       category: 'wldVcenter',
       nodeCount: 1,
@@ -88,7 +88,7 @@ export function calcWldOverhead(wlds: readonly WorkloadDomainConfig[]): Applianc
 
     // NSX Manager: nodeCount = 1 in simple, 3 in HA/Stretch
     const nsxSize = pickNsxSize(perSiteHosts)
-    const nsxSpec = getApplianceSpec('nsxManager', nsxSize)
+    const nsxSpec = getApplianceSpec('nsxManager', nsxSize, version)
     const nsxNodeCount = wld.deploymentMode === 'simple' ? 1 : 3
     lines.push({
       category: 'wldNsxManager',

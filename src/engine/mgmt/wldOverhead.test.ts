@@ -134,3 +134,11 @@ describe('calcWldOverhead — multiple WLDs', () => {
     expect(nsx.totalCores).toBe(36)
   })
 })
+
+describe('calcWldOverhead — VCF version', () => {
+  it('workload vCenter disk follows the version', () => {
+    const v1 = calcWldOverhead([wld()], '9.1').find(l => l.category === 'wldVcenter')!
+    const v2 = calcWldOverhead([wld()], '9.1.2').find(l => l.category === 'wldVcenter')!
+    expect(v2.diskGB).toBeGreaterThan(v1.diskGB)
+  })
+})

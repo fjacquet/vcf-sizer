@@ -27,6 +27,7 @@ import type {
   ApplianceSpec,
   ValidatedSolutionsConfig,
   SrmSize,
+  VcfVersion,
 } from './types'
 import type { DeploymentMode } from '../types'
 
@@ -87,7 +88,7 @@ function buildLine(
   }
 }
 
-export function calcAppliances(config: ManagementDomainConfig): ApplianceLine[] {
+export function calcAppliances(config: ManagementDomainConfig, version: VcfVersion = '9.1'): ApplianceLine[] {
   const profile = config.profile ?? 'standard'
   const mode = config.deploymentMode
   const overrides = config.overrides ?? {}
@@ -115,7 +116,7 @@ export function calcAppliances(config: ManagementDomainConfig): ApplianceLine[] 
       continue
     }
 
-    const spec = getApplianceSpec(category, merged.size)
+    const spec = getApplianceSpec(category, merged.size, version)
     lines.push(buildLine(category, spec, nodeCount, wasOverridden ? 'override' : 'profile'))
   }
 

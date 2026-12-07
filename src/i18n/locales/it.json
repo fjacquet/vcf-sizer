@@ -118,6 +118,13 @@
     "externalPoolInput": "Capacità pool esterno",
     "poolShortfall": "Deficit del pool"
   },
+  "version": {
+    "label": "Versione VCF",
+    "v910": "9.1.0",
+    "v912": "9.1.2",
+    "vcfmsNote": "Il dimensionamento dei worker VCF Management Services usa i valori 9.1.0 per entrambe le versioni; il modello 9.1.2 arrivera in seguito.",
+    "v911Note": "9.1.1 non e modellata separatamente."
+  },
   "topology": {
     "confirmTitle": "Cambiare topologia?",
     "confirmMessage": "La modifica della topologia reimposta tutte le impostazioni del dominio di carico di lavoro. Questa operazione \u00e8 irreversibile.",
@@ -526,6 +533,7 @@
     "total": "Totale",
     "dedicatedHostCount": "Numero host dedicati",
     "architecture": "Architettura",
+    "vcfVersion": "Versione VCF",
     "totalVcpuRequired": "Core fisici totali richiesti",
     "totalRamRequired": "Totale RAM richiesta",
     "totalVcpu": "Totale vCPU",

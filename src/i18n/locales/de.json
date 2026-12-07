@@ -118,6 +118,13 @@
     "externalPoolInput": "Externe Pool-Kapazität",
     "poolShortfall": "Pool-Defizit"
   },
+  "version": {
+    "label": "VCF-Version",
+    "v910": "9.1.0",
+    "v912": "9.1.2",
+    "vcfmsNote": "Die Worker-Dimensionierung von VCF Management Services nutzt fuer beide Versionen die Werte von 9.1.0; das 9.1.2-Modell folgt spaeter.",
+    "v911Note": "9.1.1 wird nicht separat abgebildet."
+  },
   "topology": {
     "confirmTitle": "Topologie \u00e4ndern?",
     "confirmMessage": "Das \u00c4ndern der Topologie setzt alle Einstellungen der Workload-Dom\u00e4ne zur\u00fcck. Diese Aktion kann nicht r\u00fcckg\u00e4ngig gemacht werden.",
@@ -526,6 +533,7 @@
     "total": "Gesamt",
     "dedicatedHostCount": "Dedizierte Hostanzahl",
     "architecture": "Architektur",
+    "vcfVersion": "VCF-Version",
     "totalVcpuRequired": "Physische Kerne gesamt erforderlich",
     "totalRamRequired": "Gesamt RAM erforderlich",
     "totalVcpu": "Gesamt vCPU",

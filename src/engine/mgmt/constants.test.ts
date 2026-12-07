@@ -237,3 +237,38 @@ describe('isValidApplianceSize', () => {
   it('false for an unknown category', () => expect(isValidApplianceSize('nope', 'small')).toBe(false))
   it('false for inherited object keys', () => expect(isValidApplianceSize('vcenter', 'constructor')).toBe(false))
 })
+
+describe('getApplianceSpec — VCF 9.1.2 overrides (workbook v1.9.1.200)', () => {
+  const cases: Array<[string, string, number, number, number]> = [
+    ['vcenter', 'tiny', 2, 14, 619],
+    ['vcenter', 'small', 4, 21, 734],
+    ['vcenter', 'medium', 8, 30, 933],
+    ['vcenter', 'large', 16, 39, 1383],
+    ['vcenter', 'xlarge', 24, 58, 2308],
+    ['automation', 'small', 24, 96, 600],
+    ['automation', 'medium', 24, 96, 900],
+    ['automation', 'large', 32, 128, 1200],
+    ['vrni', 'large', 12, 48, 2048],
+    ['vrni', 'xlarge', 16, 64, 2048],
+    ['ssp', 'medium', 64, 222, 3260],
+    ['ssp', 'large', 96, 350, 3600],
+    ['ssp', 'xlarge', 160, 606, 6120],
+  ]
+  it.each(cases)('%s %s at 9.1.2', (cat, size, cores, ramGB, diskGB) => {
+    expect(getApplianceSpec(cat as never, size, '9.1.2')).toEqual({ cores, ramGB, diskGB })
+  })
+  it('default and explicit 9.1 keep 9.1.0 numbers', () => {
+    expect(getApplianceSpec('vcenter', 'large').diskGB).toBe(1158)
+    expect(getApplianceSpec('ssp', 'medium', '9.1')).toEqual({ cores: 112, ramGB: 414, diskGB: 4096 })
+  })
+  it('unchanged categories are identical across versions', () => {
+    expect(getApplianceSpec('nsxManager', 'large', '9.1.2')).toEqual(getApplianceSpec('nsxManager', 'large'))
+  })
+  it('does not mutate the 9.1 table', () => {
+    getApplianceSpec('vcenter', 'tiny', '9.1.2')
+    expect(getApplianceSpec('vcenter', 'tiny').diskGB).toBe(604)
+  })
+  it('still throws for unknown size at 9.1.2', () => {
+    expect(() => getApplianceSpec('vcenter', 'huge', '9.1.2')).toThrow()
+  })
+})

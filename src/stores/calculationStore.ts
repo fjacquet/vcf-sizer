@@ -17,7 +17,7 @@ export const useCalculationStore = defineStore('calculation', () => {
   // Management domain — full pipeline (P3): consumes the full ManagementDomainConfig
   // and the workloadDomains array (for auto-derived per-WLD overhead).
   const management = computed(() =>
-    calcManagementFull(input.managementDomain, input.workloadDomains)
+    calcManagementFull(input.managementDomain, input.workloadDomains, input.vcfVersion)
   )
 
   // Dedicated management host count — SINGLE source of truth: calcManagementFull.totalHosts

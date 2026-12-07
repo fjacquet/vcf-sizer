@@ -5,7 +5,9 @@
 // "Static Reference Tables" sheet, rows 8–306 (current as of 2026-05-25).
 // Reference: docs/vcf-9.1-planning-and-preparation-workbook.xlsx
 
-import type { ApplianceSpec, MgmtApplianceCategory } from './types'
+import type { ApplianceSpec, MgmtApplianceCategory, VcfVersion } from './types'
+
+export const VCF_VERSIONS: readonly VcfVersion[] = ['9.1', '9.1.2']
 
 // ─── Sized appliance tables ───────────────────────────────────────────────
 
@@ -156,6 +158,34 @@ const TABLES: Partial<Record<MgmtApplianceCategory, Record<string, ApplianceSpec
   vcfmsWorker: VCFMS_WORKER,
 }
 
+// ─── 9.1.2 overrides ──────────────────────────────────────────────────────
+// Only the values that differ from 9.1.0. Source: VCF 9.1.1/9.1.2 workbook
+// (v1.9.1.200), "Static Reference Tables": vCenter disk R49–R73, Automation
+// disk R143–R145, Operations for networks disk R223–R227, SSP R270–R280.
+const V912_OVERRIDES: Partial<Record<MgmtApplianceCategory, Record<string, Partial<ApplianceSpec>>>> = {
+  vcenter: {
+    tiny:   { diskGB: 619 },
+    small:  { diskGB: 734 },
+    medium: { diskGB: 933 },
+    large:  { diskGB: 1383 },
+    xlarge: { diskGB: 2308 },
+  },
+  automation: {
+    small:  { diskGB: 600 },
+    medium: { diskGB: 900 },
+    large:  { diskGB: 1200 },
+  },
+  vrni: {
+    large:  { diskGB: 2048 },
+    xlarge: { diskGB: 2048 },
+  },
+  ssp: {
+    medium: { cores: 64,  ramGB: 222, diskGB: 3260 },
+    large:  { cores: 96,  ramGB: 350, diskGB: 3600 },
+    xlarge: { cores: 160, ramGB: 606, diskGB: 6120 },
+  },
+}
+
 /** True only for a category with a size table that owns `size` (false for fleetManager/unknown). */
 export function isValidApplianceSize(category: string, size: string): boolean {
   const table = (TABLES as Record<string, Record<string, ApplianceSpec> | undefined>)[category]
@@ -175,6 +205,7 @@ export function isValidApplianceSize(category: string, size: string): boolean {
 export function getApplianceSpec(
   category: MgmtApplianceCategory,
   size: string,
+  version: VcfVersion = '9.1',
 ): ApplianceSpec {
   if (category === 'fleetManager') {
     throw new Error(`fleetManager has no size variants — import FLEET_MANAGER_SPEC directly`)
@@ -187,7 +218,8 @@ export function getApplianceSpec(
   if (!spec) {
     throw new Error(`unknown size '${size}' for mgmt appliance '${category}'`)
   }
-  return spec
+  const override = version === '9.1.2' ? V912_OVERRIDES[category]?.[size] : undefined
+  return override ? { ...spec, ...override } : spec
 }
 
 // Dedicated management cluster minimum hosts per site-set (Broadcom KB 392993 vSAN / KB 416270 FC-NFS — ARCH-01)

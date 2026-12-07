@@ -938,3 +938,19 @@ describe('multi-domain PPTX helpers (EXP-03, EXP-04)', () => {
     expect(wkldRow).toBeUndefined()
   })
 })
+
+describe('buildConfigSummaryData — VCF version row', () => {
+  beforeEach(() => { setActivePinia(createPinia()) })
+  it.each([['9.1', '9.1.0'], ['9.1.2', '9.1.2']] as const)('adds export.vcfVersion row for %s', (v, label) => {
+    const store = useInputStore()
+    const calc = useCalculationStore()
+    const rows = buildConfigSummaryData(store.workloadDomains[0], store.managementArchitecture, calc.domainResults[0], t, 'TiB', v)
+    expect(rows).toContainEqual({ label: 'export.vcfVersion', value: label })
+  })
+  it('omits the row when no version is passed', () => {
+    const store = useInputStore()
+    const calc = useCalculationStore()
+    const rows = buildConfigSummaryData(store.workloadDomains[0], store.managementArchitecture, calc.domainResults[0], t)
+    expect(rows.some(r => r.label === 'export.vcfVersion')).toBe(false)
+  })
+})
