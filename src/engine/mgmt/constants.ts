@@ -166,6 +166,12 @@ const TABLES: Partial<Record<MgmtApplianceCategory, Record<string, ApplianceSpec
  * Fleet Manager and SDDC Manager have no size variants; use the exported
  * FLEET_MANAGER_SPEC / SDDC_MANAGER_SPEC constants directly.
  */
+/** True only for a category with a size table that owns `size` (false for fleetManager/unknown). */
+export function isValidApplianceSize(category: string, size: string): boolean {
+  const table = (TABLES as Record<string, Record<string, ApplianceSpec> | undefined>)[category]
+  return !!table && Object.prototype.hasOwnProperty.call(table, size)
+}
+
 export function getApplianceSpec(
   category: MgmtApplianceCategory,
   size: string,

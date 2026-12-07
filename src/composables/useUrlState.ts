@@ -6,6 +6,7 @@
 import LZString from 'lz-string' // DEFAULT import — not named exports (constraint #3)
 import { z } from 'zod'
 import { useInputStore } from '@/stores/inputStore'
+import { isValidApplianceSize } from '@/engine/mgmt/constants'
 import { createDefaultWorkloadDomain, MAX_WORKLOAD_DOMAINS, MAX_DOMAIN_NAME_LENGTH } from '@/engine/defaults'
 
 // ── Section 1: Schema definitions ─────────────────────────────────────────────
@@ -77,6 +78,13 @@ export const ManagementDomainSchema = z
           nodeCount: z.number().int().min(1).max(20).optional(),
         }),
       )
+      // Untrusted link: an unknown size would make getApplianceSpec throw at render time.
+      .transform(o => {
+        for (const [category, ov] of Object.entries(o)) {
+          if (ov.size !== undefined && !isValidApplianceSize(category, ov.size)) delete ov.size
+        }
+        return o
+      })
       .default({}),
 
     // Validated solutions toggles.

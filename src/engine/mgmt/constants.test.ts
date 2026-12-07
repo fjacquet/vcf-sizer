@@ -1,5 +1,5 @@
 /// <reference types="vitest/globals" />
-import { getApplianceSpec, SDDC_MANAGER_SPEC, FLEET_MANAGER_SPEC, VALIDATED_SOLUTIONS_SPECS } from './constants'
+import { isValidApplianceSize, getApplianceSpec, SDDC_MANAGER_SPEC, FLEET_MANAGER_SPEC, VALIDATED_SOLUTIONS_SPECS } from './constants'
 
 describe('getApplianceSpec — vCenter sizes (9.1, Default storage tier)', () => {
   it('Tiny → 2 / 14 / 604', () => {
@@ -228,4 +228,12 @@ describe('getApplianceSpec — invalid lookups', () => {
   it('throws with a helpful message when called with fleetManager', () => {
     expect(() => getApplianceSpec('fleetManager', 'medium')).toThrow(/FLEET_MANAGER_SPEC/)
   })
+})
+
+describe('isValidApplianceSize', () => {
+  it('true for a known size', () => expect(isValidApplianceSize('vcenter', 'medium')).toBe(true))
+  it('false for an unknown size', () => expect(isValidApplianceSize('vcenter', 'huge')).toBe(false))
+  it('false for fleetManager (no size variants)', () => expect(isValidApplianceSize('fleetManager', 'small')).toBe(false))
+  it('false for an unknown category', () => expect(isValidApplianceSize('nope', 'small')).toBe(false))
+  it('false for inherited object keys', () => expect(isValidApplianceSize('vcenter', 'constructor')).toBe(false))
 })

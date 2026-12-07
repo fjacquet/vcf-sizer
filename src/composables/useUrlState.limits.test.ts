@@ -2,8 +2,10 @@
 // Bounds on shared-link input: untrusted ?c= data must stay inside what the app can itself produce.
 import {
   WorkloadDomainSchema,
+  ManagementDomainSchema,
   InputStateSchema,
 } from '@/composables/useUrlState'
+import { calcManagementFull } from '@/engine/mgmt'
 import { createDefaultWorkloadDomain, MAX_WORKLOAD_DOMAINS, MAX_DOMAIN_NAME_LENGTH } from '@/engine/defaults'
 
 describe('shared-link bounds', () => {
@@ -37,5 +39,21 @@ describe('shared-link bounds', () => {
 
   it('createDefaultWorkloadDomain(0) parses', () => {
     expect(WorkloadDomainSchema.safeParse(createDefaultWorkloadDomain(0)).success).toBe(true)
+  })
+})
+
+describe('override size validation', () => {
+  it('drops an unknown size, keeps other fields, and the engine does not throw', () => {
+    const parsed = ManagementDomainSchema.parse({
+      overrides: { vcenter: { size: 'huge', nodeCount: 2 }, fleetManager: { size: 'x' } },
+    })
+    expect(parsed.overrides.vcenter).toEqual({ nodeCount: 2 })
+    expect(parsed.overrides.fleetManager.size).toBeUndefined()
+    expect(() => calcManagementFull(parsed as never, [])).not.toThrow()
+  })
+
+  it('keeps a valid size', () => {
+    const parsed = ManagementDomainSchema.parse({ overrides: { vcenter: { size: 'large' } } })
+    expect(parsed.overrides.vcenter.size).toBe('large')
   })
 })
