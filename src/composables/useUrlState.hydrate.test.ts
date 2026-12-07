@@ -53,4 +53,9 @@ describe('hydrateFromUrl status', () => {
     expect(hydrateFromUrl()).toBe('rejected')
     expect(store.workloadDomains[0].vmCount).toBe(before)
   })
+
+  it('input that makes lz-string throw (?c=y) -> rejected, no throw', () => {
+    at('?c=y')
+    expect(hydrateFromUrl()).toBe('rejected')
+  })
 })

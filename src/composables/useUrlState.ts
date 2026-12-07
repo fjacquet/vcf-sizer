@@ -18,7 +18,7 @@ export const WorkloadDomainSchema = z
     name: z.string().transform(s => s.slice(0, MAX_DOMAIN_NAME_LENGTH)).default('WLD-1'),
     coresPerSocket: z.number().int().min(1).max(256).default(16),
     socketsPerHost: z.number().int().min(1).max(8).default(2),
-    hostRamGB: z.number().positive().max(16384).default(512),
+    hostRamGB: z.number().positive().max(65536).default(512),
     hostStorageTiB: z.number().positive().max(2000).default(3.84),
     externalStorageUsableTiB: z.number().positive().max(1000000).default(100),
     nvmeTieringEnabled: z.boolean().default(false),
@@ -49,7 +49,7 @@ export const ManagementDomainSchema = z
   .object({
     coresPerSocket: z.number().int().min(1).max(256).default(16),
     socketsPerHost: z.number().int().min(1).max(8).default(2),
-    hostRamGB: z.number().positive().max(16384).default(512),
+    hostRamGB: z.number().positive().max(65536).default(512),
     hostStorageTiB: z.number().positive().max(2000).default(3.84),
     deploymentMode: z.enum(['simple', 'ha', 'stretch']).default('ha'),
     // Widened to include 'vsan-max' (per Q5 of design — vSAN Max for mgmt is supported).
@@ -143,7 +143,13 @@ export function hydrateFromUrl(): HydrateStatus {
 
   // LZString.decompressFromEncodedURIComponent returns null on malformed input
   // MUST null-check before JSON.parse
-  const json = LZString.decompressFromEncodedURIComponent(compressed)
+  // It can also THROW on some short inputs (e.g. 'y'), and this runs before app.mount.
+  let json: string | null
+  try {
+    json = LZString.decompressFromEncodedURIComponent(compressed)
+  } catch {
+    json = null
+  }
   if (!json) {
     console.warn('[vcf-sizer] URL state: decompression failed (malformed ?c= param)')
     return 'rejected'
