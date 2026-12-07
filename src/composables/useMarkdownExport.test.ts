@@ -380,3 +380,12 @@ describe('generateMarkdownReport -- EXPORT-01 management hosts in aggregate', ()
     expect(mgmtLine).not.toContain('export.colocatedWld1')
   })
 })
+
+describe('generateMarkdownReport — VCF version', () => {
+  beforeEach(() => { setActivePinia(createPinia()) })
+  it.each(['9.1.0', '9.1.2'])('states the version used (%s)', (label) => {
+    const input = useInputStore()
+    input.vcfVersion = label === '9.1.0' ? '9.1' : '9.1.2'
+    expect(generateMarkdownReport()).toContain(`| export.vcfVersion | ${label} |`)
+  })
+})

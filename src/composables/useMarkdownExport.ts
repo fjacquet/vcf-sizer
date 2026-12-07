@@ -78,6 +78,7 @@ export function generateMarkdownReport(): string {
     `| ${t('export.parameter')} | ${t('export.value')} |`,
     `|-----------|-------|`,
     `| ${t('export.architecture')} | ${store.managementArchitecture} |`,
+    `| ${t('export.vcfVersion')} | ${store.vcfVersion === '9.1' ? '9.1.0' : store.vcfVersion} |`,
     `| ${t('export.storageType')} | ${store.managementDomain.storageType ?? 'vsan-esa'} |`,
     // P5.5: deployment mode is now relevant for the mgmt section (auto-synced from WLDs)
     `| ${t('export.deploymentMode')} | ${store.managementDomain.deploymentMode} |`,

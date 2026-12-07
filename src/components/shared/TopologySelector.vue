@@ -19,6 +19,11 @@ const modes = [
   { value: 'stretch' as const, labelKey: 'deployment.stretch' },
 ]
 
+const versions = [
+  { value: '9.1' as const, labelKey: 'version.v910' },
+  { value: '9.1.2' as const, labelKey: 'version.v912' },
+]
+
 const pendingTopology = ref<'simple' | 'ha' | 'stretch' | null>(null)
 const showConfirmDialog = ref(false)
 
@@ -79,6 +84,16 @@ function onCancel() {
         {{ t(mode.labelKey) }}
       </button>
     </div>
+    <fieldset class="space-y-2">
+      <legend class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ t('version.label') }}</legend>
+      <div class="flex gap-4">
+        <label v-for="v in versions" :key="v.value" class="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+          <input v-model="input.vcfVersion" type="radio" name="vcf-version" :value="v.value" />
+          {{ t(v.labelKey) }}
+        </label>
+      </div>
+      <p class="text-xs text-gray-500 dark:text-gray-400">{{ t('version.vcfmsNote') }} {{ t('version.v911Note') }}</p>
+    </fieldset>
     <ConfirmationDialog
       :visible="showConfirmDialog"
       :title="t('topology.confirmTitle')"
