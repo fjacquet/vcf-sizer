@@ -4,6 +4,7 @@
 // pptxgenjs is loaded via dynamic import() to keep it out of the main bundle (PPTX-15)
 // All user-visible strings localized via i18n.global.t() (EXPORT-02)
 
+import type { VcfVersion } from '@/engine/mgmt/types'
 import { useInputStore } from '@/stores/inputStore'
 import { useCalculationStore } from '@/stores/calculationStore'
 import { useUiStore } from '@/stores/uiStore'
@@ -133,6 +134,7 @@ export function buildConfigSummaryData(
   result: WorkloadDomainResult,
   t: (key: string) => string = (k) => k,
   unit: StorageUnit = 'TiB',
+  vcfVersion?: VcfVersion,
 ): Array<{ label: string; value: string }> {
   const fmtS = (v: number, p = 2) => formatStorage(v, unit, p)
   const isStretch = result.stretch !== null
@@ -153,6 +155,7 @@ export function buildConfigSummaryData(
     { label: t('export.storageType'), value: domain.storageType },
     { label: t('export.networkSpeed'), value: `${domain.networkSpeedGbE} GbE` },
     { label: t('export.mgmtArch'), value: managementArchitecture },
+    ...(vcfVersion ? [{ label: t('export.vcfVersion'), value: vcfVersion === '9.1' ? '9.1.0' : vcfVersion }] : []),
   ]
 }
 
@@ -798,7 +801,7 @@ export async function generatePptxReport(): Promise<void> {
     pres.addSection({ title: domain.name })
 
     // Domain: Configuration Summary
-    const configData = buildConfigSummaryData(domain, store.managementArchitecture, result, t, unit)
+    const configData = buildConfigSummaryData(domain, store.managementArchitecture, result, t, unit, store.vcfVersion)
     const sCfg = pres.addSlide({ masterName: MASTER_NAME, sectionTitle: domain.name })
     addSlideFrame(sCfg, `${t('export.domain')}: ${domain.name}`, t('export.hostConfig'))
     modernTable(
