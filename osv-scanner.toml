@@ -62,3 +62,13 @@ release or pptxgenjs stops depending on it.
 group = "dev"
 vulnerability.ignore = true
 reason = "Dev-only dependency: build/test tooling, never shipped in the production bundle"
+
+[[IgnoredVulns]]
+id = "GHSA-mp7h-j8pr-w35w"
+ignoreUntil = 2026-12-21
+reason = """
+vue-i18n prototype pollution via mergeLocaleMessage/mergeDateTimeFormat/mergeNumberFormat. Fixed in 11.4.14
+per the GHSA record; installed 11.4.26 is patched. The OSV record (published 2026-12-04) carries an
+open-ended 'introduced 7.0.0' range with no fixed event, so it matches every version. Data error, not a
+vulnerable install. Drop once OSV corrects the range (re-check at expiry).
+"""
