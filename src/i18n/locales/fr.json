@@ -137,6 +137,10 @@
     "stretchDisabledReason": "Le Cluster étendu n'est pas pris en charge avec vSAN Max",
     "vsanMaxStretchExclusion": "vSAN Max ne peut pas être déployé en mode Cluster étendu."
   },
+  "url": {
+    "loadFailed": "Le lien partage n'a pas pu etre charge. Les valeurs par defaut sont affichees.",
+    "dismiss": "Fermer"
+  },
   "validation": {
     "stretchMinHosts": "Le Cluster étendu nécessite au minimum 3 hôtes par site.",
     "dedicatedMgmtMinHosts": "Le cluster de gestion dédié nécessite au moins 4 hôtes (vSAN — Broadcom KB 392993).",
@@ -150,7 +154,10 @@
       "stretchParityRequired": "Le domaine de gestion doit être en mode Cluster étendu lorsqu'un domaine de charge est étendu."
     },
     "fcPoolShortfall": "Le pool de stockage externe est trop petit pour la demande de charge. Augmentez la capacite du pool ou reduisez la charge.",
-    "workloadMultiCluster": "La demande depasse un cluster unique — ce domaine est reparti sur plusieurs clusters par site."
+    "workloadMultiCluster": "La demande depasse un cluster unique — ce domaine est reparti sur plusieurs clusters par site.",
+    "workload": {
+      "sizeImplausible": "Cette taille n'est pas realiste pour les valeurs saisies. Verifiez le nombre de VM, les vCPU par VM et les specifications des hotes."
+    }
   },
   "results": {
     "toolbar": {

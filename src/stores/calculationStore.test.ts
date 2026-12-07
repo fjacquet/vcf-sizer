@@ -305,3 +305,26 @@ describe('calculationStore — calcManagementFull integration (Phase 3)', () => 
     expect(calc.management.totalCores).toBeLessThan(standardTotal)
   })
 })
+
+describe('calculationStore — absurd sizes (hardening)', () => {
+  const huge = { vmCount: 100000, avgVcpuPerVm: 256, cpuOvercommitRatio: 0.1, coresPerSocket: 1, socketsPerHost: 1 }
+
+  it('computes fast, counts clusters without a list, flags the size', () => {
+    const input = useInputStore()
+    const calc = useCalculationStore()
+    input.updateDomain(input.workloadDomains[0].id, { ...huge, deploymentMode: 'ha' })
+    const t0 = performance.now()
+    const totals = calc.aggregateTotals
+    expect(performance.now() - t0).toBeLessThan(1000)
+    expect(totals.totalClusterCount).toBe(calc.domainResults[0].clusterCountPerSite)
+    expect(totals.allValidationErrors.map(e => e.messageKey)).toContain('validation.workload.sizeImplausible')
+  })
+
+  it('stretch doubles the cluster count with no cluster array', () => {
+    const input = useInputStore()
+    const calc = useCalculationStore()
+    input.updateDomain(input.workloadDomains[0].id, { ...huge, deploymentMode: 'stretch' })
+    expect(calc.domainResults[0].clusters).toHaveLength(0)
+    expect(calc.aggregateTotals.totalClusterCount).toBe(calc.domainResults[0].clusterCountPerSite * 2)
+  })
+})

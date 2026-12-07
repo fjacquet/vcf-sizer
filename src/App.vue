@@ -18,6 +18,7 @@ import ManagementResultCard from '@/components/shared/ManagementResultCard.vue'
 import ManagementCommittedSummary from '@/components/shared/ManagementCommittedSummary.vue'
 import ResultsPanel from '@/components/results/ResultsPanel.vue'
 import ExportToolbar from '@/components/results/ExportToolbar.vue'
+import WarningBanner from '@/components/shared/WarningBanner.vue'
 import LandingView from '@/components/shared/LandingView.vue'
 
 const { t } = useI18n()
@@ -42,6 +43,18 @@ const activeDomainId = computed(
         <LanguageSwitcher />
       </div>
     </header>
+
+    <div v-if="ui.urlLoadFailed" class="flex items-start gap-2 px-6 py-3 print:hidden">
+      <WarningBanner class="flex-1" severity="warning" :message="t('url.loadFailed')" />
+      <button
+        type="button"
+        class="px-2 py-1 text-sm rounded border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200"
+        :aria-label="t('url.dismiss')"
+        @click="ui.dismissUrlLoadFailed()"
+      >
+        ✕
+      </button>
+    </div>
 
     <LandingView v-if="ui.isLandingVisible" />
 

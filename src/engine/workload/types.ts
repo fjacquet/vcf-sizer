@@ -70,7 +70,8 @@ export interface ClusterSplitResult {
   demandHostsPerSite: number
   hostsPerSite: number           // hostsPerCluster × clusterCountPerSite
   totalHosts: number             // ×2 for stretch
-  clusters: ClusterBreakdown[]
+  clusters: ClusterBreakdown[]   // empty when clustersListed is false
+  clustersListed: boolean        // false when the list was skipped (absurd size)
   exceedsSingleCluster: boolean
 }
 
@@ -131,6 +132,7 @@ export interface WorkloadDomainResult {
   hostsPerSite: number
   totalHosts: number
   clusters: ClusterBreakdown[]
+  clustersListed: boolean
   exceedsSingleCluster: boolean
 
   // Physical capacity at the provisioned size (honestly labeled — physical cores)

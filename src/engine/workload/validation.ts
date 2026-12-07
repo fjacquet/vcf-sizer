@@ -20,6 +20,15 @@ export function validateWorkload(
     })
   }
 
+  // Size so large the per-cluster list was skipped: almost surely a typo or hostile link.
+  if (!split.clustersListed) {
+    warnings.push({
+      code: 'WORKLOAD_SIZE_IMPLAUSIBLE',
+      severity: 'error',
+      messageKey: 'validation.workload.sizeImplausible',
+    })
+  }
+
   // Demand exceeds a single cluster → the domain spans multiple clusters (informational).
   if (split.exceedsSingleCluster) {
     warnings.push({

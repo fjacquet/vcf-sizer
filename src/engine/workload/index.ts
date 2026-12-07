@@ -129,6 +129,7 @@ export function calcWorkloadFull(inputs: WorkloadFullInputs): WorkloadDomainResu
     hostsPerSite: split.hostsPerSite,
     totalHosts: split.totalHosts,
     clusters: split.clusters,
+    clustersListed: split.clustersListed,
     exceedsSingleCluster: split.exceedsSingleCluster,
 
     provisionedCores,

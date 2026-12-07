@@ -126,6 +126,14 @@ export const useUiStore = defineStore('ui', () => {
     isLandingVisible.value = false
   }
 
+  // Shown when a ?c= share link was present but could not be loaded.
+  // Ephemeral: NEVER in InputStateSchema (WIZARD-07 structural guarantee)
+  const urlLoadFailed = ref<boolean>(false)
+
+  function dismissUrlLoadFailed(): void {
+    urlLoadFailed.value = false
+  }
+
   // Storage display unit preference — TiB (binary) or TB (decimal)
   // Ephemeral: NEVER in InputStateSchema (WIZARD-07 structural guarantee)
   const storageUnit = ref<StorageUnit>('TiB')
@@ -172,5 +180,5 @@ export const useUiStore = defineStore('ui', () => {
     }
   }
 
-  return { locale, setLocale, localeLoading, theme, setTheme, applyTheme, currentWizardStep, setWizardStep, topologyConfirmed, confirmTopology, isLandingVisible, dismissLanding, storageUnit, setStorageUnit, chartImages, registerChartImage, autoCorrectionMessageKeys, flashAutoCorrection, dismissAutoCorrection }
+  return { locale, setLocale, localeLoading, theme, setTheme, applyTheme, currentWizardStep, setWizardStep, topologyConfirmed, confirmTopology, isLandingVisible, dismissLanding, urlLoadFailed, dismissUrlLoadFailed, storageUnit, setStorageUnit, chartImages, registerChartImage, autoCorrectionMessageKeys, flashAutoCorrection, dismissAutoCorrection }
 })

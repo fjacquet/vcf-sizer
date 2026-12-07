@@ -156,6 +156,12 @@ const TABLES: Partial<Record<MgmtApplianceCategory, Record<string, ApplianceSpec
   vcfmsWorker: VCFMS_WORKER,
 }
 
+/** True only for a category with a size table that owns `size` (false for fleetManager/unknown). */
+export function isValidApplianceSize(category: string, size: string): boolean {
+  const table = (TABLES as Record<string, Record<string, ApplianceSpec> | undefined>)[category]
+  return !!table && Object.prototype.hasOwnProperty.call(table, size)
+}
+
 /**
  * Look up the {cores, ramGB, diskGB} spec for a given (category, size).
  *
@@ -183,3 +189,7 @@ export function getApplianceSpec(
   }
   return spec
 }
+
+// Dedicated management cluster minimum hosts per site-set (Broadcom KB 392993 vSAN / KB 416270 FC-NFS — ARCH-01)
+export const DEDICATED_MGMT_MIN_HOSTS = 4
+export const DEDICATED_MGMT_MIN_HOSTS_EXTERNAL = 2

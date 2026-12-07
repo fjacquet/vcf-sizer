@@ -3,6 +3,10 @@
 
 import type { WorkloadDomainConfig, ManagementDomainConfig } from './types'
 
+/** Hard caps shared by the store and the shared-link schema, so the app never produces what its own schema rejects. */
+export const MAX_WORKLOAD_DOMAINS = 50
+export const MAX_DOMAIN_NAME_LENGTH = 64
+
 export function createDefaultWorkloadDomain(index: number): WorkloadDomainConfig {
   return {
     id: crypto.randomUUID(),

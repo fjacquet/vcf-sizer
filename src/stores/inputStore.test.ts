@@ -1,6 +1,7 @@
 /// <reference types="vitest/globals" />
 import { setActivePinia, createPinia } from 'pinia'
 import { useInputStore } from './inputStore'
+import { MAX_WORKLOAD_DOMAINS, MAX_DOMAIN_NAME_LENGTH } from '@/engine/defaults'
 
 beforeEach(() => {
   setActivePinia(createPinia())
@@ -344,5 +345,39 @@ describe('managementDomain new defaults — Phase 3', () => {
       ransomwareCloud: { included: false },
       crossCloudMobility: { included: false },
     })
+  })
+})
+
+describe('inputStore — domain count and name length caps', () => {
+  beforeEach(() => setActivePinia(createPinia()))
+
+  function fill(store: ReturnType<typeof useInputStore>) {
+    while (store.workloadDomains.length < MAX_WORKLOAD_DOMAINS) store.addDomain()
+  }
+
+  it('addDomain is a no-op at 50 domains', () => {
+    const store = useInputStore()
+    fill(store)
+    store.addDomain()
+    expect(store.workloadDomains).toHaveLength(MAX_WORKLOAD_DOMAINS)
+  })
+
+  it('duplicateDomain is a no-op at 50 domains', () => {
+    const store = useInputStore()
+    fill(store)
+    store.duplicateDomain(store.workloadDomains[0].id, 'copy')
+    expect(store.workloadDomains).toHaveLength(MAX_WORKLOAD_DOMAINS)
+  })
+
+  it('duplicated name is truncated to 64', () => {
+    const store = useInputStore()
+    store.duplicateDomain(store.workloadDomains[0].id, 'x'.repeat(200))
+    expect(store.workloadDomains[1].name).toHaveLength(MAX_DOMAIN_NAME_LENGTH)
+  })
+
+  it('renameDomain truncates to 64', () => {
+    const store = useInputStore()
+    store.renameDomain(store.workloadDomains[0].id, 'y'.repeat(200))
+    expect(store.workloadDomains[0].name).toHaveLength(MAX_DOMAIN_NAME_LENGTH)
   })
 })

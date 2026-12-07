@@ -47,7 +47,7 @@ import { mgmtStorageDemand } from './storage'
 import { perHostRequirements } from './hostMath'
 import { validateMgmt } from './validation'
 import { calcMinHostsForVsanEsa } from '../storage'
-import { DEDICATED_MGMT_MIN_HOSTS, DEDICATED_MGMT_MIN_HOSTS_EXTERNAL } from '../validation'
+import { DEDICATED_MGMT_MIN_HOSTS, DEDICATED_MGMT_MIN_HOSTS_EXTERNAL } from './constants'
 import type { ApplianceLine, ManagementDomainConfig, MgmtDomainResult, ValidatedSolutionsConfig } from './types'
 import type { WorkloadDomainConfig } from '../types'
 

@@ -6,7 +6,8 @@
 import LZString from 'lz-string' // DEFAULT import — not named exports (constraint #3)
 import { z } from 'zod'
 import { useInputStore } from '@/stores/inputStore'
-import { createDefaultWorkloadDomain } from '@/engine/defaults'
+import { isValidApplianceSize } from '@/engine/mgmt/constants'
+import { createDefaultWorkloadDomain, MAX_WORKLOAD_DOMAINS, MAX_DOMAIN_NAME_LENGTH } from '@/engine/defaults'
 
 // ── Section 1: Schema definitions ─────────────────────────────────────────────
 // .strip() discards unknown keys from untrusted input (constraint #4)
@@ -14,22 +15,22 @@ import { createDefaultWorkloadDomain } from '@/engine/defaults'
 export const WorkloadDomainSchema = z
   .object({
     id: z.string().default(() => crypto.randomUUID()),
-    name: z.string().default('WLD-1'),
+    name: z.string().transform(s => s.slice(0, MAX_DOMAIN_NAME_LENGTH)).default('WLD-1'),
     coresPerSocket: z.number().int().min(1).max(256).default(16),
     socketsPerHost: z.number().int().min(1).max(8).default(2),
-    hostRamGB: z.number().positive().default(512),
-    hostStorageTiB: z.number().positive().default(3.84),
-    externalStorageUsableTiB: z.number().positive().default(100),
+    hostRamGB: z.number().positive().max(65536).default(512),
+    hostStorageTiB: z.number().positive().max(2000).default(3.84),
+    externalStorageUsableTiB: z.number().positive().max(1000000).default(100),
     nvmeTieringEnabled: z.boolean().default(false),
     activeMemoryPct: z.number().min(1).max(100).default(50),
-    vmCount: z.number().int().min(0).default(100),
-    avgVcpuPerVm: z.number().positive().default(4),
-    avgVramGbPerVm: z.number().positive().default(8),
-    avgStorageGbPerVm: z.number().positive().default(100),
+    vmCount: z.number().int().min(0).max(100000).default(100),
+    avgVcpuPerVm: z.number().positive().max(256).default(4),
+    avgVramGbPerVm: z.number().positive().max(4096).default(8),
+    avgStorageGbPerVm: z.number().positive().max(100000).default(100),
     cpuOvercommitRatio: z.number().positive().max(20).default(4),
     ramOvercommitRatio: z.number().positive().max(4).default(1),
-    gpuVmCount: z.number().int().min(0).default(0),
-    vgpuMemoryGB: z.number().positive().default(16),
+    gpuVmCount: z.number().int().min(0).max(100000).default(0),
+    vgpuMemoryGB: z.number().positive().max(1024).default(16),
     // Demand-driven: host/cluster counts are outputs; HA reserve is the only host-side input.
     hostFailuresToTolerate: z.number().int().min(0).max(8).default(1),
     storageType: z.enum(['vsan-esa', 'fc', 'nfs', 'vsan-max']).default('vsan-esa'),
@@ -48,14 +49,14 @@ export const ManagementDomainSchema = z
   .object({
     coresPerSocket: z.number().int().min(1).max(256).default(16),
     socketsPerHost: z.number().int().min(1).max(8).default(2),
-    hostRamGB: z.number().positive().default(512),
-    hostStorageTiB: z.number().positive().default(3.84),
+    hostRamGB: z.number().positive().max(65536).default(512),
+    hostStorageTiB: z.number().positive().max(2000).default(3.84),
     deploymentMode: z.enum(['simple', 'ha', 'stretch']).default('ha'),
     // Widened to include 'vsan-max' (per Q5 of design — vSAN Max for mgmt is supported).
     storageType: z.enum(['vsan-esa', 'fc', 'nfs', 'vsan-max']).default('vsan-esa'),
 
     // FC/NFS only — required pool size when those storage types are selected.
-    externalStorageUsableTiB: z.number().positive().optional(),
+    externalStorageUsableTiB: z.number().positive().max(1000000).optional(),
     // vSAN Max for mgmt only.
     vsanMaxStorageNodes: z.number().int().min(4).max(64).optional(),
     vsanMaxProfile: z.enum(['xs', 'sm', 'med', 'lrg', 'xl']).optional(),
@@ -77,6 +78,13 @@ export const ManagementDomainSchema = z
           nodeCount: z.number().int().min(1).max(20).optional(),
         }),
       )
+      // Untrusted link: an unknown size would make getApplianceSpec throw at render time.
+      .transform(o => {
+        for (const [category, ov] of Object.entries(o)) {
+          if (ov.size !== undefined && !isValidApplianceSize(category, ov.size)) delete ov.size
+        }
+        return o
+      })
       .default({}),
 
     // Validated solutions toggles.
@@ -109,7 +117,7 @@ export const InputStateSchema = z
       () => ManagementDomainSchema.parse({})
     ),
     // Factory default required for array — .default([]) is a Zod v4 known issue (Pattern 2)
-    workloadDomains: z.array(WorkloadDomainSchema).min(1).default(
+    workloadDomains: z.array(WorkloadDomainSchema).min(1).max(MAX_WORKLOAD_DOMAINS).default(
       () => [createDefaultWorkloadDomain(0)]
     ),
   })
@@ -121,20 +129,30 @@ export type InputState = z.infer<typeof InputStateSchema>
 /**
  * hydrateFromUrl — called once at startup, AFTER pinia is initialized, BEFORE app.mount()
  * Reads ?c= param, decompresses with lz-string, validates with Zod, hydrates inputStore.
- * Silently ignores malformed/invalid params.
+ * Never throws. Returns 'none' (no ?c=), 'loaded', or 'rejected' (present but unusable:
+ * empty, bad compression, bad JSON, schema failure) so the caller can tell the user.
  * v2.x flat-schema URLs degrade silently to 1-domain default (URL-02).
  */
-export function hydrateFromUrl(): void {
+export type HydrateStatus = 'none' | 'loaded' | 'rejected'
+
+export function hydrateFromUrl(): HydrateStatus {
   const params = new URLSearchParams(window.location.search)
+  if (!params.has('c')) return 'none'
   const compressed = params.get('c')
-  if (!compressed) return
+  if (!compressed) return 'rejected'
 
   // LZString.decompressFromEncodedURIComponent returns null on malformed input
   // MUST null-check before JSON.parse
-  const json = LZString.decompressFromEncodedURIComponent(compressed)
+  // It can also THROW on some short inputs (e.g. 'y'), and this runs before app.mount.
+  let json: string | null
+  try {
+    json = LZString.decompressFromEncodedURIComponent(compressed)
+  } catch {
+    json = null
+  }
   if (!json) {
     console.warn('[vcf-sizer] URL state: decompression failed (malformed ?c= param)')
-    return
+    return 'rejected'
   }
 
   let parsed: unknown
@@ -142,13 +160,13 @@ export function hydrateFromUrl(): void {
     parsed = JSON.parse(json)
   } catch {
     console.warn('[vcf-sizer] URL state: JSON parse error')
-    return
+    return 'rejected'
   }
 
   const result = InputStateSchema.safeParse(parsed)
   if (!result.success) {
     console.warn('[vcf-sizer] URL state: schema validation failed', result.error.issues)
-    return
+    return 'rejected'
   }
 
   const store = useInputStore()
@@ -163,6 +181,7 @@ export function hydrateFromUrl(): void {
     id: crypto.randomUUID(),
   }))
   // activeDomainIndex is NOT assigned — stays at 0 (URL-04)
+  return 'loaded'
 }
 
 // ── Section 3: generateShareUrl ───────────────────────────────────────────────

@@ -137,6 +137,10 @@
     "stretchDisabledReason": "Stretch Cluster non è supportato con vSAN Max",
     "vsanMaxStretchExclusion": "vSAN Max non può essere distribuito in modalità Stretch Cluster."
   },
+  "url": {
+    "loadFailed": "Il link condiviso non ha potuto essere caricato. Vengono mostrati i valori predefiniti.",
+    "dismiss": "Chiudi"
+  },
   "validation": {
     "stretchMinHosts": "Lo Stretch Cluster richiede un minimo di 3 host per sito.",
     "dedicatedMgmtMinHosts": "Il cluster di gestione dedicato richiede almeno 4 host (vSAN — Broadcom KB 392993).",
@@ -150,7 +154,10 @@
       "stretchParityRequired": "Il dominio di gestione deve essere in modalità Stretch Cluster quando un dominio di carico è esteso."
     },
     "fcPoolShortfall": "Il pool di storage esterno e troppo piccolo per la domanda del workload. Aumentare la capacita del pool o ridurre il workload.",
-    "workloadMultiCluster": "La domanda supera un singolo cluster — questo dominio e suddiviso su piu cluster per sito."
+    "workloadMultiCluster": "La domanda supera un singolo cluster — questo dominio e suddiviso su piu cluster per sito.",
+    "workload": {
+      "sizeImplausible": "Questa dimensione non e realistica per i valori inseriti. Controlla numero di VM, vCPU per VM e specifiche degli host."
+    }
   },
   "results": {
     "toolbar": {

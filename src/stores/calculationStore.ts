@@ -111,7 +111,7 @@ export const useCalculationStore = defineStore('calculation', () => {
       totalRecommendedHosts: workloadHosts + mgmtHosts,
       mgmtHostCount: mgmtHosts,
       totalVmCount: input.workloadDomains.reduce((sum, d) => sum + d.vmCount, 0),
-      totalClusterCount: results.reduce((sum, d) => sum + d.clusters.length, 0),
+      totalClusterCount: results.reduce((sum, d) => sum + d.clusterCountPerSite * (d.deploymentMode === 'stretch' ? 2 : 1), 0),
       totalRawStorageTiB: results.reduce((sum, d) => sum + d.storage.rawCapacityTiB, 0),
       totalEffectiveStorageTiB: results.reduce((sum, d) => sum + d.storage.effectiveCapacityTiB, 0),
       totalWorkloadStorageRequiredTiB: results.reduce((sum, d) => sum + d.storage.workloadStorageRequiredTiB, 0),

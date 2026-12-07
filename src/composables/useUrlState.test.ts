@@ -1,67 +1,16 @@
 /// <reference types="vitest/globals" />
 // Tests for URL state sharing — multi-domain schema (URL-01, URL-02, URL-03, URL-04)
 // Tests lz-string round-trip, Zod nested schema validation, backward compat, and URL length
-// Note: hydrateFromUrl() and generateShareUrl() use window/Pinia — tested via schema replicas here
+// Note: tests import the REAL schemas (no replicas, so they cannot drift)
 
 import LZString from 'lz-string'
-import { z } from 'zod'
 import { createDefaultWorkloadDomain } from '@/engine/defaults'
-import { ManagementDomainSchema as RealManagementDomainSchema } from '@/composables/useUrlState'
-
-// ── Schema replicas (must stay in sync with useUrlState.ts) ──────────────────
-const WorkloadDomainSchema = z
-  .object({
-    id: z.string().default(() => crypto.randomUUID()),
-    name: z.string().default('WLD-1'),
-    coresPerSocket: z.number().int().min(1).max(256).default(16),
-    socketsPerHost: z.number().int().min(1).max(8).default(2),
-    hostRamGB: z.number().positive().default(512),
-    hostStorageTiB: z.number().positive().default(3.84),
-    externalStorageUsableTiB: z.number().positive().default(100),
-    nvmeTieringEnabled: z.boolean().default(false),
-    activeMemoryPct: z.number().min(1).max(100).default(50),
-    // Demand-driven: host/cluster counts are outputs; HA reserve is the only host-side input.
-    hostFailuresToTolerate: z.number().int().min(0).max(8).default(1),
-    vmCount: z.number().int().min(0).default(100),
-    avgVcpuPerVm: z.number().positive().default(4),
-    avgVramGbPerVm: z.number().positive().default(8),
-    avgStorageGbPerVm: z.number().positive().default(100),
-    cpuOvercommitRatio: z.number().positive().max(20).default(4),
-    ramOvercommitRatio: z.number().positive().max(4).default(1),
-    gpuVmCount: z.number().int().min(0).default(0),
-    vgpuMemoryGB: z.number().positive().default(16),
-    storageType: z.enum(['vsan-esa', 'fc', 'nfs', 'vsan-max']).default('vsan-esa'),
-    fttLevel: z.union([z.literal(1), z.literal(2)]).default(1),
-    raidType: z.enum(['raid1', 'raid5', 'raid6']).default('raid5'),
-    dedupEnabled: z.boolean().default(false),
-    dedupRatio: z.number().min(1).max(10).default(2),
-    vsanMaxProfile: z.enum(['xs', 'sm', 'med', 'lrg', 'xl']).default('med'),
-    vsanMaxStorageNodes: z.number().int().min(4).max(64).default(4),
-    networkSpeedGbE: z.union([z.literal(10), z.literal(25), z.literal(100)]).default(25),
-    deploymentMode: z.enum(['simple', 'ha', 'stretch']).default('ha'),
-  })
-  .strip()
-
-const ManagementDomainSchema = z
-  .object({
-    coresPerSocket: z.number().int().min(1).max(256).default(16),
-    socketsPerHost: z.number().int().min(1).max(8).default(2),
-    hostRamGB: z.number().positive().default(512),
-    hostStorageTiB: z.number().positive().default(3.84),
-  })
-  .strip()
-
-const InputStateSchema = z
-  .object({
-    managementArchitecture: z.enum(['colocated', 'dedicated']).default('colocated'),
-    managementDomain: ManagementDomainSchema.default(
-      () => ManagementDomainSchema.parse({})
-    ),
-    workloadDomains: z.array(WorkloadDomainSchema).min(1).default(
-      () => [createDefaultWorkloadDomain(0)]
-    ),
-  })
-  .strip()
+import {
+  WorkloadDomainSchema,
+  ManagementDomainSchema,
+  InputStateSchema,
+  ManagementDomainSchema as RealManagementDomainSchema,
+} from '@/composables/useUrlState'
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
