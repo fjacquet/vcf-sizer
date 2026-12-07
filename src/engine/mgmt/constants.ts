@@ -189,3 +189,7 @@ export function getApplianceSpec(
   }
   return spec
 }
+
+// Dedicated management cluster minimum hosts per site-set (Broadcom KB 392993 vSAN / KB 416270 FC-NFS — ARCH-01)
+export const DEDICATED_MGMT_MIN_HOSTS = 4
+export const DEDICATED_MGMT_MIN_HOSTS_EXTERNAL = 2

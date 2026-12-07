@@ -54,49 +54,6 @@ export interface StretchResult {
   networkChecklist: StretchNetworkChecklist
 }
 
-export interface StorageInputs {
-  storageType: StorageType
-  hostCount: number
-  hostStorageTiB: number
-  externalStorageUsableTiB?: number
-  fttLevel: FttLevel
-  raidType: RaidType
-  dedupEnabled: boolean
-  dedupRatio: number
-  deploymentMode?: DeploymentMode  // default 'simple'; 'stretch' halves effective usable (PFTT=1)
-  vmCount?: number                 // FC/NFS: used to compute workload storage required
-  avgStorageGbPerVm?: number       // FC/NFS: used to compute workload storage required
-}
-
-export interface StorageResult {
-  rawCapacityTiB: number
-  raidMultiplier: number
-  usableAfterRaidTiB: number
-  lfsOverheadTiB: number
-  metadataOverheadTiB: number
-  usableBeforeDedupTiB: number
-  effectiveCapacityTiB: number
-  safeUsableCapacityTiB: number
-  raidScheme: string
-  minHostsRequired: number
-  workloadStorageRequiredTiB: number  // vmCount × avgStorageGbPerVm / 1024; 0 for vSAN types
-}
-
-export interface ValidationInputs {
-  deploymentMode: DeploymentMode
-  coresPerSocket: number
-  socketsPerHost: number
-  hostCount: number
-  dedupEnabled: boolean
-  storageType: StorageType
-  preferredSiteHosts?: number   // default 3
-  secondarySiteHosts?: number   // default 3
-  managementArchitecture?: ManagementArchitecture  // default 'colocated'
-  managementStorageType?: ManagementStorageType    // default 'vsan-esa' (ARCH-01)
-  networkSpeedGbE?: 10 | 25 | 100   // default 25
-  vsanMaxStorageNodes?: number      // default 4
-}
-
 export interface VsanMaxInputs {
   profile: VsanMaxProfile
   storageNodeCount: number
