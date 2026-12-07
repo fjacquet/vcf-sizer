@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, toRaw, watch } from 'vue'
-import { createDefaultWorkloadDomain, createDefaultManagementDomain } from '@/engine/defaults'
+import { createDefaultWorkloadDomain, createDefaultManagementDomain, MAX_WORKLOAD_DOMAINS, MAX_DOMAIN_NAME_LENGTH } from '@/engine/defaults'
 import type { WorkloadDomainConfig, ManagementDomainConfig } from '@/engine/types'
 import { useUiStore } from '@/stores/uiStore'
 
@@ -20,6 +20,7 @@ export const useInputStore = defineStore('input', () => {
 
   // Domain mutations — use direct property assignment, NOT $patch() (shallow merge breaks arrays)
   function addDomain() {
+    if (workloadDomains.value.length >= MAX_WORKLOAD_DOMAINS) return
     workloadDomains.value.push(createDefaultWorkloadDomain(workloadDomains.value.length))
     activeDomainIndex.value = workloadDomains.value.length - 1
   }
@@ -87,7 +88,7 @@ export const useInputStore = defineStore('input', () => {
 
   function renameDomain(id: string, name: string) {
     const trimmed = name.trim()
-    if (trimmed) updateDomain(id, { name: trimmed })
+    if (trimmed) updateDomain(id, { name: trimmed.slice(0, MAX_DOMAIN_NAME_LENGTH) })
   }
 
   function updateManagementDomain(patch: Partial<ManagementDomainConfig>) {
@@ -136,12 +137,12 @@ export const useInputStore = defineStore('input', () => {
 
   function duplicateDomain(id: string, newName: string): void {
     const idx = workloadDomains.value.findIndex(d => d.id === id)
-    if (idx === -1) return
+    if (idx === -1 || workloadDomains.value.length >= MAX_WORKLOAD_DOMAINS) return
     const source = workloadDomains.value[idx]
     // toRaw() strips Pinia reactive proxy before structuredClone (Pinia #1412)
     const clone = structuredClone(toRaw(source))
     clone.id = crypto.randomUUID()
-    clone.name = newName
+    clone.name = newName.slice(0, MAX_DOMAIN_NAME_LENGTH)
     workloadDomains.value.splice(idx + 1, 0, clone)
     activeDomainIndex.value = idx + 1
   }
