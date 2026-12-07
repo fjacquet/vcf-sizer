@@ -129,20 +129,24 @@ export type InputState = z.infer<typeof InputStateSchema>
 /**
  * hydrateFromUrl — called once at startup, AFTER pinia is initialized, BEFORE app.mount()
  * Reads ?c= param, decompresses with lz-string, validates with Zod, hydrates inputStore.
- * Silently ignores malformed/invalid params.
+ * Never throws. Returns 'none' (no ?c=), 'loaded', or 'rejected' (present but unusable:
+ * empty, bad compression, bad JSON, schema failure) so the caller can tell the user.
  * v2.x flat-schema URLs degrade silently to 1-domain default (URL-02).
  */
-export function hydrateFromUrl(): void {
+export type HydrateStatus = 'none' | 'loaded' | 'rejected'
+
+export function hydrateFromUrl(): HydrateStatus {
   const params = new URLSearchParams(window.location.search)
+  if (!params.has('c')) return 'none'
   const compressed = params.get('c')
-  if (!compressed) return
+  if (!compressed) return 'rejected'
 
   // LZString.decompressFromEncodedURIComponent returns null on malformed input
   // MUST null-check before JSON.parse
   const json = LZString.decompressFromEncodedURIComponent(compressed)
   if (!json) {
     console.warn('[vcf-sizer] URL state: decompression failed (malformed ?c= param)')
-    return
+    return 'rejected'
   }
 
   let parsed: unknown
@@ -150,13 +154,13 @@ export function hydrateFromUrl(): void {
     parsed = JSON.parse(json)
   } catch {
     console.warn('[vcf-sizer] URL state: JSON parse error')
-    return
+    return 'rejected'
   }
 
   const result = InputStateSchema.safeParse(parsed)
   if (!result.success) {
     console.warn('[vcf-sizer] URL state: schema validation failed', result.error.issues)
-    return
+    return 'rejected'
   }
 
   const store = useInputStore()
@@ -171,6 +175,7 @@ export function hydrateFromUrl(): void {
     id: crypto.randomUUID(),
   }))
   // activeDomainIndex is NOT assigned — stays at 0 (URL-04)
+  return 'loaded'
 }
 
 // ── Section 3: generateShareUrl ───────────────────────────────────────────────

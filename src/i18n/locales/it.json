@@ -137,6 +137,10 @@
     "stretchDisabledReason": "Stretch Cluster non è supportato con vSAN Max",
     "vsanMaxStretchExclusion": "vSAN Max non può essere distribuito in modalità Stretch Cluster."
   },
+  "url": {
+    "loadFailed": "Il link condiviso non ha potuto essere caricato. Vengono mostrati i valori predefiniti.",
+    "dismiss": "Chiudi"
+  },
   "validation": {
     "stretchMinHosts": "Lo Stretch Cluster richiede un minimo di 3 host per sito.",
     "dedicatedMgmtMinHosts": "Il cluster di gestione dedicato richiede almeno 4 host (vSAN — Broadcom KB 392993).",

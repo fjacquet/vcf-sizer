@@ -10,18 +10,20 @@ const app = createApp(App)
 const pinia = createPinia()
 app.use(pinia)
 app.use(i18n)
-hydrateFromUrl() // AFTER pinia installed, BEFORE app.mount() — constraint #5
+const hydrateStatus = hydrateFromUrl() // AFTER pinia installed, BEFORE app.mount() — constraint #5
 
 // Apply persisted/system theme before mount so the `.dark` class is present on
 // first paint (avoids a light→dark flash for dark-preferring users).
 useUiStore().applyTheme()
 
 // If URL state was hydrated, topology is already configured — skip step 1 gate (WIZARD-03)
-// Only confirm when the URL actually contained state (s= param), not on fresh load
-if (window.location.search.includes('s=')) {
-  const uiStore = useUiStore()
+// Only when a ?c= link actually loaded; a rejected link keeps the landing and shows a notice.
+const uiStore = useUiStore()
+if (hydrateStatus === 'loaded') {
   uiStore.confirmTopology()
   uiStore.dismissLanding()  // Phase 18: bypass landing for URL-hydrated sessions
+} else if (hydrateStatus === 'rejected') {
+  uiStore.urlLoadFailed = true
 }
 
 app.mount('#app')
