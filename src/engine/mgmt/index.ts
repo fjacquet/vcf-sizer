@@ -48,7 +48,7 @@ import { perHostRequirements } from './hostMath'
 import { validateMgmt } from './validation'
 import { calcMinHostsForVsanEsa } from '../storage'
 import { DEDICATED_MGMT_MIN_HOSTS, DEDICATED_MGMT_MIN_HOSTS_EXTERNAL } from './constants'
-import type { ApplianceLine, ManagementDomainConfig, MgmtDomainResult, ValidatedSolutionsConfig } from './types'
+import type { ApplianceLine, ManagementDomainConfig, MgmtDomainResult, ValidatedSolutionsConfig, VcfVersion } from './types'
 import type { WorkloadDomainConfig } from '../types'
 
 // Dedicated-management PER-SITE minimum host floor, by storage type (Broadcom KB 392993 / 416270):
@@ -98,15 +98,16 @@ function sumByCategory(
 export function calcManagementFull(
   config: ManagementDomainConfig,
   wlds: readonly WorkloadDomainConfig[],
+  version: VcfVersion = '9.1',
 ): MgmtDomainResult {
   // Step 1-3: appliance resolution
-  const baseAppliances = calcAppliances(config)
+  const baseAppliances = calcAppliances(config, version)
   const validatedLines = calcValidatedSolutions(
     config.validatedSolutions ?? DEFAULT_VALIDATED_SOLUTIONS,
     config.deploymentMode,
   )
   const appliances = [...baseAppliances, ...validatedLines]
-  const wldOverhead = calcWldOverhead(wlds)
+  const wldOverhead = calcWldOverhead(wlds, version)
 
   // Step 4: totals
   const allLines = [...appliances, ...wldOverhead]

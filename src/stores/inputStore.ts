@@ -1,12 +1,16 @@
 import { defineStore } from 'pinia'
 import { ref, toRaw, watch } from 'vue'
 import { createDefaultWorkloadDomain, createDefaultManagementDomain, MAX_WORKLOAD_DOMAINS, MAX_DOMAIN_NAME_LENGTH } from '@/engine/defaults'
+import type { VcfVersion } from '@/engine/mgmt/types'
 import type { WorkloadDomainConfig, ManagementDomainConfig } from '@/engine/types'
 import { useUiStore } from '@/stores/uiStore'
 
 export const useInputStore = defineStore('input', () => {
   // GLOBAL (deployment-level, not per-domain)
   const managementArchitecture = ref<'colocated' | 'dedicated'>('colocated')
+
+  // Planning-workbook version. New sessions default to 9.1.2; share links without the field load as 9.1 (see useUrlState).
+  const vcfVersion = ref<VcfVersion>('9.1.2')
 
   // Management domain host specs — independent of workload domains (DOM-03)
   const managementDomain = ref<ManagementDomainConfig>(createDefaultManagementDomain())
@@ -149,6 +153,7 @@ export const useInputStore = defineStore('input', () => {
 
   return {
     managementArchitecture,
+    vcfVersion,
     managementDomain,
     workloadDomains,
     activeDomainIndex,

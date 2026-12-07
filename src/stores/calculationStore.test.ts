@@ -328,3 +328,14 @@ describe('calculationStore — absurd sizes (hardening)', () => {
     expect(calc.aggregateTotals.totalClusterCount).toBe(calc.domainResults[0].clusterCountPerSite * 2)
   })
 })
+
+describe('calculationStore — vcfVersion', () => {
+  it('new session defaults to 9.1.2 and changing it changes management disk', () => {
+    const input = useInputStore()
+    const calc = useCalculationStore()
+    expect(input.vcfVersion).toBe('9.1.2')
+    const d912 = calc.management.totalDiskGB
+    input.vcfVersion = '9.1'
+    expect(calc.management.totalDiskGB).not.toBe(d912)
+  })
+})
