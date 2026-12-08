@@ -99,7 +99,7 @@ const activeDomainId = computed(
             </ul>
             <button
               class="text-amber-700 dark:text-amber-300 hover:text-amber-900 dark:hover:text-amber-100 font-bold px-1"
-              aria-label="Dismiss"
+              :aria-label="t('url.dismiss')"
               @click="ui.dismissAutoCorrection"
             >&times;</button>
           </div>

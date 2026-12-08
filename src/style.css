@@ -3,6 +3,13 @@
 
 /* Class-based dark variant: `dark:` utilities respond to a `.dark` class on
    <html> (toggled by uiStore.applyTheme), not just prefers-color-scheme. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: 2px;
+  }
+}
+
 @custom-variant dark (&:where(.dark, .dark *));
 
 @custom-variant print (@media print);
