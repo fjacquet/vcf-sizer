@@ -365,7 +365,10 @@
     "copyNameSuffix": "(copy)",
     "tablistLabel": "Workload domains",
     "rename": "Rename (F2 or double-click)",
-    "deleteLabel": "Delete domain \"{name}\""
+    "deleteLabel": "Delete domain \"{name}\"",
+    "deleteTitle": "Delete domain?",
+    "deleteCta": "Delete",
+    "deleteKeep": "Keep"
   },
   "print": {
     "header": {

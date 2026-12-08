@@ -365,7 +365,10 @@
     "copyNameSuffix": "(copia)",
     "tablistLabel": "Domini di carico di lavoro",
     "rename": "Rinomina (F2 o doppio clic)",
-    "deleteLabel": "Elimina il dominio \"{name}\""
+    "deleteLabel": "Elimina il dominio \"{name}\"",
+    "deleteTitle": "Eliminare il dominio?",
+    "deleteCta": "Elimina",
+    "deleteKeep": "Mantieni"
   },
   "print": {
     "header": {

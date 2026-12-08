@@ -365,7 +365,10 @@
     "copyNameSuffix": "(copie)",
     "tablistLabel": "Domaines de charge de travail",
     "rename": "Renommer (F2 ou double-clic)",
-    "deleteLabel": "Supprimer le domaine \"{name}\""
+    "deleteLabel": "Supprimer le domaine \"{name}\"",
+    "deleteTitle": "Supprimer le domaine ?",
+    "deleteCta": "Supprimer",
+    "deleteKeep": "Conserver"
   },
   "print": {
     "header": {

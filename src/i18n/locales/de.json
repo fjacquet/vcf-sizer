@@ -365,7 +365,10 @@
     "copyNameSuffix": "(Kopie)",
     "tablistLabel": "Workload-Domänen",
     "rename": "Umbenennen (F2 oder Doppelklick)",
-    "deleteLabel": "Domäne \"{name}\" löschen"
+    "deleteLabel": "Domäne \"{name}\" löschen",
+    "deleteTitle": "Domäne löschen?",
+    "deleteCta": "Löschen",
+    "deleteKeep": "Behalten"
   },
   "print": {
     "header": {

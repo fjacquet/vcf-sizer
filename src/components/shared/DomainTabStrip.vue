@@ -5,6 +5,7 @@ import { useInputStore } from '@/stores/inputStore'
 import { createDefaultWorkloadDomain } from '@/engine/defaults'
 import type { WorkloadDomainConfig } from '@/engine/types'
 import { nextTabIndex } from '@/utils/tabNav'
+import ConfirmationDialog from '@/components/shared/ConfirmationDialog.vue'
 
 const { t } = useI18n()
 const input = useInputStore()
@@ -82,13 +83,28 @@ function hasNonDefaultData(domain: WorkloadDomainConfig): boolean {
     .some(k => domain[k] !== defaults[k])
 }
 
+const pendingDelete = ref<WorkloadDomainConfig | null>(null)
+
+function deleteNow(id: string) {
+  input.removeDomain(id)
+  focusActiveTab()
+}
+
 function requestDelete(domain: WorkloadDomainConfig) {
   if (hasNonDefaultData(domain)) {
-    const confirmed = window.confirm(t('domain.deleteConfirm', { name: domain.name }))
-    if (!confirmed) return
+    pendingDelete.value = domain
+    return
   }
-  input.removeDomain(domain.id)
-  focusActiveTab()
+  deleteNow(domain.id)
+}
+
+function confirmDelete() {
+  if (pendingDelete.value) deleteNow(pendingDelete.value.id)
+  pendingDelete.value = null
+}
+
+function cancelDelete() {
+  pendingDelete.value = null // <dialog> restores focus to the delete button itself
 }
 </script>
 
@@ -173,4 +189,13 @@ function requestDelete(domain: WorkloadDomainConfig) {
       + {{ t('domain.addDomain') }}
     </button>
   </div>
+  <ConfirmationDialog
+    :visible="pendingDelete !== null"
+    :title="t('domain.deleteTitle')"
+    :message="pendingDelete ? t('domain.deleteConfirm', { name: pendingDelete.name }) : ''"
+    :confirm-label="t('domain.deleteCta')"
+    :cancel-label="t('domain.deleteKeep')"
+    @confirm="confirmDelete"
+    @cancel="cancelDelete"
+  />
 </template>
