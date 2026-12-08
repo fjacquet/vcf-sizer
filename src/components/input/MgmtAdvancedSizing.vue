@@ -111,6 +111,7 @@ function categoryLabel(key: MgmtApplianceCategory): string {
               <td class="px-2 py-1">
                 <select
                   v-if="item.row.sizes.length > 0"
+                  :aria-label="`${categoryLabel(item.row.key)}: ${t('mgmt.advancedSizing.size')}`"
                   :value="item.state.value.size"
                   class="text-sm rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-2 py-1"
                   @change="setSize(idx, ($event.target as HTMLSelectElement).value)"
@@ -123,6 +124,7 @@ function categoryLabel(key: MgmtApplianceCategory): string {
               <td class="px-2 py-1">
                 <input
                   type="number"
+                  :aria-label="`${categoryLabel(item.row.key)}: ${t('mgmt.advancedSizing.nodes')}`"
                   :value="item.state.value.nodeCount"
                   :min="1"
                   :max="20"

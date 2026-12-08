@@ -91,10 +91,10 @@ function cancelProfileChange() {
     <h2 class="text-base font-semibold text-gray-900 dark:text-gray-100">{{ t('domain.managementSection') }}</h2>
 
     <!-- Management architecture toggle (ARCH-01/02) — global, not per-domain -->
-    <div class="space-y-2">
-      <label class="text-sm font-medium text-gray-700 dark:text-gray-300">
+    <fieldset class="min-w-0 space-y-2">
+      <legend class="text-sm font-medium text-gray-700 dark:text-gray-300">
         {{ t('deployment.architecture.label') }}
-      </label>
+      </legend>
       <div class="flex gap-2">
         <button
           v-for="arch in [
@@ -102,6 +102,7 @@ function cancelProfileChange() {
             { value: 'dedicated' as const, labelKey: 'deployment.architecture.dedicated' },
           ]"
           :key="arch.value"
+          :aria-pressed="managementArchitecture === arch.value"
           :class="[
             'px-3 py-1.5 text-sm rounded border font-medium transition-colors',
             managementArchitecture === arch.value
@@ -113,13 +114,13 @@ function cancelProfileChange() {
           {{ t(arch.labelKey) }}
         </button>
       </div>
-    </div>
+    </fieldset>
 
     <!-- Management storage type — determines min host count (vSAN: 4, FC/NFS: 2) -->
-    <div class="space-y-2">
-      <label class="text-sm font-medium text-gray-700 dark:text-gray-300">
+    <fieldset class="min-w-0 space-y-2">
+      <legend class="text-sm font-medium text-gray-700 dark:text-gray-300">
         {{ t('management.storageType') }}
-      </label>
+      </legend>
       <div class="flex gap-2 flex-wrap">
         <button
           v-for="opt in [
@@ -129,6 +130,7 @@ function cancelProfileChange() {
             { value: 'vsan-max' as const, labelKey: 'storage.vsanMax' },
           ]"
           :key="opt.value"
+          :aria-pressed="storageType === opt.value"
           :class="[
             'px-3 py-1.5 text-sm rounded border font-medium transition-colors',
             storageType === opt.value
@@ -140,7 +142,7 @@ function cancelProfileChange() {
           {{ t(opt.labelKey) }}
         </button>
       </div>
-    </div>
+    </fieldset>
 
     <!-- vSAN Max conditional inputs (P4) — only when storageType is vsan-max -->
     <div v-if="storageType === 'vsan-max'" class="space-y-3 p-3 bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded">
@@ -152,10 +154,10 @@ function cancelProfileChange() {
         :max="64"
         :step="1"
       />
-      <div class="space-y-1">
-        <label class="text-sm font-medium text-gray-700 dark:text-gray-300">
+      <fieldset class="min-w-0 space-y-1">
+        <legend class="text-sm font-medium text-gray-700 dark:text-gray-300">
           {{ t('mgmt.vsanMax.profile') }}
-        </label>
+        </legend>
         <div class="flex gap-2 flex-wrap">
           <button
             v-for="opt in [
@@ -166,6 +168,7 @@ function cancelProfileChange() {
               { value: 'xl' as const,  label: 'XL' },
             ]"
             :key="opt.value"
+            :aria-pressed="vsanMaxProfile === opt.value"
             :class="[
               'px-3 py-1.5 text-sm rounded border font-medium transition-colors',
               vsanMaxProfile === opt.value
@@ -177,14 +180,14 @@ function cancelProfileChange() {
             {{ opt.label }}
           </button>
         </div>
-      </div>
+      </fieldset>
     </div>
 
     <!-- Profile selector (P4) — Lab / Standard / Large -->
-    <div class="space-y-2">
-      <label class="text-sm font-medium text-gray-700 dark:text-gray-300">
+    <fieldset class="min-w-0 space-y-2">
+      <legend class="text-sm font-medium text-gray-700 dark:text-gray-300">
         {{ t('mgmt.profile.label') }}
-      </label>
+      </legend>
       <div class="flex gap-2">
         <button
           v-for="opt in [
@@ -193,6 +196,7 @@ function cancelProfileChange() {
             { value: 'large' as const,    labelKey: 'mgmt.profile.large' },
           ]"
           :key="opt.value"
+          :aria-pressed="profile === opt.value"
           :class="[
             'px-3 py-1.5 text-sm rounded border font-medium transition-colors',
             profile === opt.value
@@ -205,13 +209,13 @@ function cancelProfileChange() {
         </button>
       </div>
       <p class="text-xs text-gray-500 dark:text-gray-400">{{ t('mgmt.profile.hint') }}</p>
-    </div>
+    </fieldset>
 
     <!-- Management deployment mode — read-only, inherited from Step 1 topology -->
     <div class="space-y-1">
-      <label class="text-sm font-medium text-gray-700 dark:text-gray-300">
+      <p class="text-sm font-medium text-gray-700 dark:text-gray-300">
         {{ t('deployment.label') }}
-      </label>
+      </p>
       <p class="text-sm text-gray-500 dark:text-gray-400">
         <span class="inline-block px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-900 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-700 font-medium mr-2">
           {{ t('deployment.' + deploymentMode) }}

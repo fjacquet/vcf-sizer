@@ -68,6 +68,7 @@ const srmSize = computed<SrmSize>(() => solutions.value.siteProtection.mgmtSize 
               { value: 'standard' as const, labelKey: 'mgmt.validatedSolutions.siteProtection.standard' },
             ]"
             :key="opt.value"
+            :aria-pressed="srmSize === opt.value"
             :class="[
               'px-2 py-0.5 text-xs rounded border font-medium transition-colors',
               srmSize === opt.value

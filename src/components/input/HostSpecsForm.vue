@@ -97,14 +97,15 @@ const nvmeTieringActive = computed(() => nvmeTieringEnabled.value && activeMemor
         :step="0.96"
       />
       <!-- Network speed selector (STOR-05, STRCH-05) -->
-      <div class="space-y-1 sm:col-span-2">
-        <label class="text-sm font-normal text-gray-700 dark:text-gray-300">
+      <fieldset class="min-w-0 space-y-1 sm:col-span-2">
+        <legend class="text-sm font-normal text-gray-700 dark:text-gray-300">
           {{ t('host.networkSpeed') }}
-        </label>
+        </legend>
         <div class="flex gap-2">
           <button
             v-for="speed in [10, 25, 100]"
             :key="speed"
+            :aria-pressed="networkSpeedGbE === speed"
             :class="[
               'px-3 py-1.5 text-sm rounded border font-normal transition-colors',
               networkSpeedGbE === speed
@@ -116,7 +117,7 @@ const nvmeTieringActive = computed(() => nvmeTieringEnabled.value && activeMemor
             {{ speed }} GbE
           </button>
         </div>
-      </div>
+      </fieldset>
     </div>
 
     <!-- NVMe Memory Tiering (NVME-01/02/03/04) -->

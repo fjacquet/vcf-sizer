@@ -81,6 +81,7 @@ const bandwidthCappedByLineRate = computed(() => {
         :aria-label="mode.value === 'stretch' && stretchDisabledByVsanMax
           ? `${t(mode.labelKey)} — ${t('warnings.stretchDisabledReason')}`
           : t(mode.labelKey)"
+        :aria-pressed="deploymentMode === mode.value"
         :class="[
           'px-4 py-2 text-sm rounded-md border font-medium transition-colors',
           deploymentMode === mode.value

@@ -75,6 +75,7 @@ function onCancel() {
       <button
         v-for="mode in modes"
         :key="mode.value"
+        :aria-pressed="currentMode === mode.value"
         :class="['px-4 py-2 text-sm rounded-md border font-medium transition-colors',
           currentMode === mode.value
             ? 'bg-blue-600 text-white border-blue-600'
