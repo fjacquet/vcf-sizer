@@ -103,10 +103,17 @@ const activeDomainId = computed(
               @click="ui.dismissAutoCorrection"
             >&times;</button>
           </div>
-          <DeploymentModelSelector :domain-id="activeDomainId" />
-          <StorageConfigForm :domain-id="activeDomainId" />
-          <HostSpecsForm :domain-id="activeDomainId" />
-          <WorkloadProfileForm :domain-id="activeDomainId" />
+          <div
+            id="domain-panel"
+            role="tabpanel"
+            :aria-labelledby="`domain-tab-${activeDomainId}`"
+            class="space-y-4"
+          >
+            <DeploymentModelSelector :domain-id="activeDomainId" />
+            <StorageConfigForm :domain-id="activeDomainId" />
+            <HostSpecsForm :domain-id="activeDomainId" />
+            <WorkloadProfileForm :domain-id="activeDomainId" />
+          </div>
         </div>
       </div>
       <!-- RIGHT PANE: results — always visible regardless of wizard step -->

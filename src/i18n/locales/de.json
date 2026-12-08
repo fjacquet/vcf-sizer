@@ -362,7 +362,10 @@
     "managementSection": "Management-Domain",
     "managementHostSpecs": "Management-Host-Spezifikationen",
     "copyDomain": "Dom\u00e4ne \"{name}\" kopieren",
-    "copyNameSuffix": "(Kopie)"
+    "copyNameSuffix": "(Kopie)",
+    "tablistLabel": "Workload-Domänen",
+    "rename": "Umbenennen (F2 oder Doppelklick)",
+    "deleteLabel": "Domäne \"{name}\" löschen"
   },
   "print": {
     "header": {

@@ -362,7 +362,10 @@
     "managementSection": "Domaine de gestion",
     "managementHostSpecs": "Specifications des hotes de gestion",
     "copyDomain": "Copier le domaine \"{name}\"",
-    "copyNameSuffix": "(copie)"
+    "copyNameSuffix": "(copie)",
+    "tablistLabel": "Domaines de charge de travail",
+    "rename": "Renommer (F2 ou double-clic)",
+    "deleteLabel": "Supprimer le domaine \"{name}\""
   },
   "print": {
     "header": {

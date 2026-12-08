@@ -362,7 +362,10 @@
     "managementSection": "Management Domain",
     "managementHostSpecs": "Management Host Specifications",
     "copyDomain": "Copy domain \"{name}\"",
-    "copyNameSuffix": "(copy)"
+    "copyNameSuffix": "(copy)",
+    "tablistLabel": "Workload domains",
+    "rename": "Rename (F2 or double-click)",
+    "deleteLabel": "Delete domain \"{name}\""
   },
   "print": {
     "header": {

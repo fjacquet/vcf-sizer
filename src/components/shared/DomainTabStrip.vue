@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useInputStore } from '@/stores/inputStore'
 import { createDefaultWorkloadDomain } from '@/engine/defaults'
 import type { WorkloadDomainConfig } from '@/engine/types'
+import { nextTabIndex } from '@/utils/tabNav'
 
 const { t } = useI18n()
 const input = useInputStore()
@@ -16,6 +17,38 @@ const renameRefs = ref<Map<string, HTMLInputElement>>(new Map())
 function setRenameRef(id: string, el: HTMLInputElement | null) {
   if (el) renameRefs.value.set(id, el)
   else renameRefs.value.delete(id)
+}
+
+// Tab buttons by domain id — for roving focus after arrow keys / rename / delete
+const tabRefs = new Map<string, HTMLButtonElement>()
+function setTabRef(id: string, el: HTMLButtonElement | null) {
+  if (el) tabRefs.set(id, el)
+  else tabRefs.delete(id)
+}
+function focusActiveTab() {
+  nextTick(() => {
+    const d = input.workloadDomains[input.activeDomainIndex]
+    if (d) tabRefs.get(d.id)?.focus()
+  })
+}
+
+function onTabKeydown(e: KeyboardEvent, index: number, domain: WorkloadDomainConfig) {
+  if (e.key === 'F2') {
+    e.preventDefault()
+    startRename(domain)
+    return
+  }
+  const next = nextTabIndex(index, input.workloadDomains.length, e.key)
+  if (next !== index || ['Home', 'End', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+    e.preventDefault()
+    input.activeDomainIndex = next
+    focusActiveTab()
+  }
+}
+
+function onAddDomain() {
+  input.addDomain()
+  focusActiveTab()
 }
 
 function startRename(domain: WorkloadDomainConfig) {
@@ -32,10 +65,12 @@ function commitRename(id: string) {
   const trimmed = renameBuffer.value.trim()
   if (trimmed) input.renameDomain(id, trimmed)
   renamingId.value = null
+  focusActiveTab()
 }
 
 function cancelRename() {
   renamingId.value = null
+  focusActiveTab()
 }
 
 // Delete with confirmation for non-default data
@@ -53,44 +88,60 @@ function requestDelete(domain: WorkloadDomainConfig) {
     if (!confirmed) return
   }
   input.removeDomain(domain.id)
+  focusActiveTab()
 }
 </script>
 
 <template>
-  <div class="flex items-end gap-0 border-b border-gray-200 dark:border-gray-700 overflow-x-auto">
+  <div
+    role="tablist"
+    :aria-label="t('domain.tablistLabel')"
+    class="flex items-end gap-0 border-b border-gray-200 dark:border-gray-700 overflow-x-auto"
+  >
     <div
       v-for="(domain, index) in input.workloadDomains"
       :key="domain.id"
+      role="presentation"
       :class="[
-        'relative flex items-center gap-1 px-3 py-2 text-sm border-b-2 cursor-pointer select-none whitespace-nowrap',
+        'relative flex items-center gap-1 px-3 py-2 text-sm border-b-2 select-none whitespace-nowrap',
         input.activeDomainIndex === index
           ? 'border-blue-600 text-blue-700 dark:text-blue-400 font-semibold bg-white dark:bg-gray-900'
           : 'border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:border-gray-300'
       ]"
-      @click="input.activeDomainIndex = index"
     >
-      <!-- Inline rename input -->
+      <!-- Inline rename input (replaces the tab button while editing) -->
       <input
         v-if="renamingId === domain.id"
         :ref="(el) => setRenameRef(domain.id, el as HTMLInputElement)"
         :value="renameBuffer"
-        class="w-24 text-sm border border-blue-400 rounded px-1 py-0.5 focus:outline-none bg-white dark:bg-gray-900 dark:text-gray-100"
+        :aria-label="t('domain.rename')"
+        class="w-24 text-sm border border-blue-400 rounded px-1 py-0.5 bg-white dark:bg-gray-900 dark:text-gray-100"
         @input="renameBuffer = ($event.target as HTMLInputElement).value"
         @blur="commitRename(domain.id)"
         @keydown.enter.prevent="commitRename(domain.id)"
         @keydown.escape.prevent="cancelRename()"
       />
-      <!-- Normal label -->
-      <span
+      <button
         v-else
-        class="max-w-32 truncate"
+        :id="`domain-tab-${domain.id}`"
+        :ref="(el) => setTabRef(domain.id, el as HTMLButtonElement)"
+        type="button"
+        role="tab"
+        :aria-selected="input.activeDomainIndex === index"
+        :aria-controls="input.activeDomainIndex === index ? 'domain-panel' : undefined"
+        :tabindex="input.activeDomainIndex === index ? 0 : -1"
+        :title="t('domain.rename')"
+        class="max-w-32 truncate cursor-pointer"
+        @click="input.activeDomainIndex = index"
         @dblclick.stop="startRename(domain)"
+        @keydown="onTabKeydown($event, index, domain)"
       >
         {{ domain.name }}
-      </span>
+      </button>
       <!-- Copy domain button (DOMAIN-01) -- always visible -->
       <button
-        class="ml-1 text-gray-400 hover:text-blue-500 dark:hover:text-blue-400 rounded focus:outline-none"
+        type="button"
+        class="ml-1 text-gray-400 hover:text-blue-500 dark:hover:text-blue-400 rounded"
         :aria-label="t('domain.copyDomain', { name: domain.name })"
         @click.stop="input.duplicateDomain(domain.id, `${domain.name} ${t('domain.copyNameSuffix')}`)"
       >
@@ -105,17 +156,19 @@ function requestDelete(domain: WorkloadDomainConfig) {
       <!-- Delete button — hidden when only 1 domain remains (UI-03) -->
       <button
         v-if="input.workloadDomains.length > 1"
-        class="ml-1 text-gray-400 hover:text-red-500 dark:hover:text-red-400 rounded focus:outline-none"
-        :aria-label="t('domain.deleteConfirm', { name: domain.name })"
+        type="button"
+        class="ml-1 text-gray-400 hover:text-red-500 dark:hover:text-red-400 rounded"
+        :aria-label="t('domain.deleteLabel', { name: domain.name })"
         @click.stop="requestDelete(domain)"
       >
-        &times;
+        <span aria-hidden="true">&times;</span>
       </button>
     </div>
     <!-- Add Domain button (UI-02) -->
     <button
+      type="button"
       class="px-3 py-2 text-sm text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-200 whitespace-nowrap border-b-2 border-transparent"
-      @click="input.addDomain()"
+      @click="onAddDomain"
     >
       + {{ t('domain.addDomain') }}
     </button>
