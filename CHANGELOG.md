@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Accessibility
+
+- Keyboard and screen-reader pass: every form control is named (labels, fieldsets, `aria-pressed` on toggle buttons); domain tabs follow the tab pattern (arrows, Home/End, F2 to rename); confirmations use a native `<dialog>` and `window.confirm` is gone; visible focus rings; stepper exposes `aria-current`; warnings use `role=status` (errors keep `alert`); tables have captions and column scopes; charts expose a text alternative with their numbers.
+
 ### Added
 
 - VCF version selector (9.1.0 or 9.1.2) in the topology step. 9.1.2 uses the new vCenter, Automation, vRNI and SSP sizes from workbook v1.9.1.200. Share links carry the version; links made before this change load as 9.1.0 so their numbers do not change. VCFMS worker sizing still uses 9.1.0 values.

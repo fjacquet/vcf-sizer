@@ -125,6 +125,13 @@
     "vcfmsNote": "Il dimensionamento dei worker VCF Management Services usa i valori 9.1.0 per entrambe le versioni; il modello 9.1.2 arrivera in seguito.",
     "v911Note": "9.1.1 non e modellata separatamente."
   },
+  "a11y": {
+    "chart": {
+      "cores": "Core: {required} richiesti, {available} disponibili",
+      "ram": "RAM: {required} GB richiesti, {available} GB disponibili",
+      "storage": "Storage: {usable} utilizzabili in sicurezza su {raw} grezzi"
+    }
+  },
   "topology": {
     "confirmTitle": "Cambiare topologia?",
     "confirmMessage": "La modifica della topologia reimposta tutte le impostazioni del dominio di carico di lavoro. Questa operazione \u00e8 irreversibile.",

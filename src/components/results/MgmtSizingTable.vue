@@ -50,16 +50,17 @@ function categoryLabel(line: ApplianceLine): string {
     <!-- Management appliances table -->
     <div v-if="appliances.length > 0" class="overflow-x-auto">
       <table class="min-w-full text-xs">
+        <caption class="sr-only">{{ t('mgmt.sizingTable.title') }}</caption>
         <thead class="bg-gray-50 dark:bg-gray-900 text-gray-700 dark:text-gray-300">
           <tr>
-            <th class="px-2 py-1 text-left font-medium">{{ t('mgmt.sizingTable.category') }}</th>
-            <th class="px-2 py-1 text-right font-medium">{{ t('mgmt.sizingTable.nodes') }}</th>
-            <th class="px-2 py-1 text-right font-medium">{{ t('mgmt.sizingTable.perNodeCores') }}</th>
-            <th class="px-2 py-1 text-right font-medium">{{ t('mgmt.sizingTable.perNodeRam') }}</th>
-            <th class="px-2 py-1 text-right font-medium">{{ t('mgmt.sizingTable.perNodeDisk') }}</th>
-            <th class="px-2 py-1 text-right font-medium">{{ t('mgmt.sizingTable.totalCores') }}</th>
-            <th class="px-2 py-1 text-right font-medium">{{ t('mgmt.sizingTable.totalRam') }}</th>
-            <th class="px-2 py-1 text-right font-medium">{{ t('mgmt.sizingTable.totalDisk') }}</th>
+            <th scope="col" class="px-2 py-1 text-left font-medium">{{ t('mgmt.sizingTable.category') }}</th>
+            <th scope="col" class="px-2 py-1 text-right font-medium">{{ t('mgmt.sizingTable.nodes') }}</th>
+            <th scope="col" class="px-2 py-1 text-right font-medium">{{ t('mgmt.sizingTable.perNodeCores') }}</th>
+            <th scope="col" class="px-2 py-1 text-right font-medium">{{ t('mgmt.sizingTable.perNodeRam') }}</th>
+            <th scope="col" class="px-2 py-1 text-right font-medium">{{ t('mgmt.sizingTable.perNodeDisk') }}</th>
+            <th scope="col" class="px-2 py-1 text-right font-medium">{{ t('mgmt.sizingTable.totalCores') }}</th>
+            <th scope="col" class="px-2 py-1 text-right font-medium">{{ t('mgmt.sizingTable.totalRam') }}</th>
+            <th scope="col" class="px-2 py-1 text-right font-medium">{{ t('mgmt.sizingTable.totalDisk') }}</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
@@ -96,16 +97,17 @@ function categoryLabel(line: ApplianceLine): string {
       </h3>
       <div class="overflow-x-auto">
         <table class="min-w-full text-xs">
+          <caption class="sr-only">{{ t('mgmt.sizingTable.wldOverheadTitle') }}</caption>
           <thead class="bg-gray-50 dark:bg-gray-900 text-gray-700 dark:text-gray-300">
             <tr>
-              <th class="px-2 py-1 text-left font-medium">{{ t('mgmt.sizingTable.category') }}</th>
-              <th class="px-2 py-1 text-right font-medium">{{ t('mgmt.sizingTable.nodes') }}</th>
-              <th class="px-2 py-1 text-right font-medium">{{ t('mgmt.sizingTable.perNodeCores') }}</th>
-              <th class="px-2 py-1 text-right font-medium">{{ t('mgmt.sizingTable.perNodeRam') }}</th>
-              <th class="px-2 py-1 text-right font-medium">{{ t('mgmt.sizingTable.perNodeDisk') }}</th>
-              <th class="px-2 py-1 text-right font-medium">{{ t('mgmt.sizingTable.totalCores') }}</th>
-              <th class="px-2 py-1 text-right font-medium">{{ t('mgmt.sizingTable.totalRam') }}</th>
-              <th class="px-2 py-1 text-right font-medium">{{ t('mgmt.sizingTable.totalDisk') }}</th>
+              <th scope="col" class="px-2 py-1 text-left font-medium">{{ t('mgmt.sizingTable.category') }}</th>
+              <th scope="col" class="px-2 py-1 text-right font-medium">{{ t('mgmt.sizingTable.nodes') }}</th>
+              <th scope="col" class="px-2 py-1 text-right font-medium">{{ t('mgmt.sizingTable.perNodeCores') }}</th>
+              <th scope="col" class="px-2 py-1 text-right font-medium">{{ t('mgmt.sizingTable.perNodeRam') }}</th>
+              <th scope="col" class="px-2 py-1 text-right font-medium">{{ t('mgmt.sizingTable.perNodeDisk') }}</th>
+              <th scope="col" class="px-2 py-1 text-right font-medium">{{ t('mgmt.sizingTable.totalCores') }}</th>
+              <th scope="col" class="px-2 py-1 text-right font-medium">{{ t('mgmt.sizingTable.totalRam') }}</th>
+              <th scope="col" class="px-2 py-1 text-right font-medium">{{ t('mgmt.sizingTable.totalDisk') }}</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-gray-100 dark:divide-gray-700">

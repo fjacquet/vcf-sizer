@@ -125,6 +125,13 @@
     "vcfmsNote": "VCF Management Services worker sizing uses 9.1.0 values for both versions; the 9.1.2 model arrives in a later update.",
     "v911Note": "9.1.1 is not modelled separately."
   },
+  "a11y": {
+    "chart": {
+      "cores": "Cores: {required} required, {available} available",
+      "ram": "RAM: {required} GB required, {available} GB available",
+      "storage": "Storage: {usable} safe usable out of {raw} raw"
+    }
+  },
   "topology": {
     "confirmTitle": "Change topology?",
     "confirmMessage": "Changing the topology will reset all workload domain settings. This cannot be undone.",

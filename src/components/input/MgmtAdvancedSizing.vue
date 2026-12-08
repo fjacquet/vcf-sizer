@@ -96,12 +96,13 @@ function categoryLabel(key: MgmtApplianceCategory): string {
 
       <div class="overflow-x-auto">
         <table class="min-w-full text-xs">
+          <caption class="sr-only">{{ t('mgmt.advancedSizing.title') }}</caption>
           <thead class="bg-gray-50 dark:bg-gray-900 text-gray-700 dark:text-gray-300">
             <tr>
-              <th class="px-2 py-1 text-left font-medium">{{ t('mgmt.advancedSizing.category') }}</th>
-              <th class="px-2 py-1 text-left font-medium">{{ t('mgmt.advancedSizing.size') }}</th>
-              <th class="px-2 py-1 text-left font-medium">{{ t('mgmt.advancedSizing.nodes') }}</th>
-              <th class="px-2 py-1 text-left font-medium">{{ t('mgmt.advancedSizing.action') }}</th>
+              <th scope="col" class="px-2 py-1 text-left font-medium">{{ t('mgmt.advancedSizing.category') }}</th>
+              <th scope="col" class="px-2 py-1 text-left font-medium">{{ t('mgmt.advancedSizing.size') }}</th>
+              <th scope="col" class="px-2 py-1 text-left font-medium">{{ t('mgmt.advancedSizing.nodes') }}</th>
+              <th scope="col" class="px-2 py-1 text-left font-medium">{{ t('mgmt.advancedSizing.action') }}</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
