@@ -301,6 +301,8 @@
         "vrli": "VCF Operations for Logs",
         "vrni": "VCF Operations for Networks",
         "identityBroker": "Identity Broker (WSA)",
+        "supervisor": "Supervisor (9.1.2)",
+        "licensingHub": "vDefend- und AVI-Licensing-Hub (9.1.2)",
         "ssp": "Security Services Platform (SSP)"
       },
       "sspWarning": "SSP ist groß (≥112 vCPU / 414 GB RAM); wird typischerweise nur in souveränen / regulierten Umgebungen bereitgestellt."

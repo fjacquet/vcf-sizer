@@ -341,3 +341,33 @@ describe('calcAppliances — VCF 9.1.2 worker model', () => {
     expect(w.totalCores).toBe(72)
   })
 })
+
+describe('calcAppliances — Supervisor and Licensing Hub (9.1.2 only)', () => {
+  const cfg = (ov: object) => ({ ...baseConfig(), overrides: ov as never })
+  const line = (c: ReturnType<typeof cfg>, cat: string, v: '9.1' | '9.1.2') =>
+    calcAppliances(c, v).find(l => l.category === cat)
+
+  it('excluded by default in every profile', () => {
+    for (const profile of ['lab', 'standard', 'large'] as const) {
+      const lines = calcAppliances({ ...baseConfig(), profile }, '9.1.2')
+      expect(lines.find(l => l.category === 'supervisor')).toBeUndefined()
+      expect(lines.find(l => l.category === 'licensingHub')).toBeUndefined()
+    }
+  })
+  it('Supervisor HA = 3 x size (Medium: 24 vCPU, 72 GB, 144 GB); no HA fan-out on top', () => {
+    const l = line(cfg({ supervisor: { included: true, size: 'medium', nodeCount: 3 } }), 'supervisor', '9.1.2')!
+    expect([l.nodeCount, l.totalCores, l.totalRamGB, l.totalDiskGB]).toEqual([3, 24, 72, 144])
+    const ha = { ...cfg({ supervisor: { included: true, size: 'medium', nodeCount: 1 } }), deploymentMode: 'ha' as const }
+    expect(line(ha, 'supervisor', '9.1.2')!.nodeCount).toBe(1)
+  })
+  it('Licensing hub adds 1 x 6/12/256 once, even in HA', () => {
+    const c = { ...cfg({ licensingHub: { included: true } }), deploymentMode: 'ha' as const }
+    const l = line(c, 'licensingHub', '9.1.2')!
+    expect([l.nodeCount, l.totalCores, l.totalRamGB, l.totalDiskGB]).toEqual([1, 6, 12, 256])
+  })
+  it('9.1.0 ignores both even when a link includes them', () => {
+    const c = cfg({ supervisor: { included: true, size: 'small', nodeCount: 3 }, licensingHub: { included: true } })
+    expect(line(c, 'supervisor', '9.1')).toBeUndefined()
+    expect(line(c, 'licensingHub', '9.1')).toBeUndefined()
+  })
+})

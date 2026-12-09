@@ -272,3 +272,16 @@ describe('getApplianceSpec — VCF 9.1.2 overrides (workbook v1.9.1.200)', () =>
     expect(() => getApplianceSpec('vcenter', 'huge', '9.1.2')).toThrow()
   })
 })
+
+describe('9.1.2 additions: Supervisor and Licensing Hub (workbook R309-R312, R399-R416)', () => {
+  it('Supervisor sizes: CPU / RAM / disk', () => {
+    expect(getApplianceSpec('supervisor', 'tiny', '9.1.2')).toEqual({ cores: 2, ramGB: 8, diskGB: 48 })
+    expect(getApplianceSpec('supervisor', 'small', '9.1.2')).toEqual({ cores: 4, ramGB: 16, diskGB: 48 })
+    expect(getApplianceSpec('supervisor', 'medium', '9.1.2')).toEqual({ cores: 8, ramGB: 24, diskGB: 48 })
+    expect(getApplianceSpec('supervisor', 'large', '9.1.2')).toEqual({ cores: 16, ramGB: 32, diskGB: 48 })
+    expect(getApplianceSpec('supervisor', 'xlarge', '9.1.2')).toEqual({ cores: 32, ramGB: 64, diskGB: 48 })
+  })
+  it('Licensing hub is 6 / 12 / 256 whatever the size key', () => {
+    expect(getApplianceSpec('licensingHub', 'medium', '9.1.2')).toEqual({ cores: 6, ramGB: 12, diskGB: 256 })
+  })
+})

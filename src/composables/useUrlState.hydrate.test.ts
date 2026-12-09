@@ -112,3 +112,19 @@ describe('hydrateFromUrl 9.1.2 worker overhead inputs', () => {
     },
   )
 })
+
+describe('hydrateFromUrl 9.1.2 appliance overrides', () => {
+  const md = (o: string) => `{"managementDomain":{"overrides":${o}}}`
+  it('supervisor and licensingHub overrides load', () => {
+    at(`?c=${enc(md('{"supervisor":{"included":true,"size":"xlarge","nodeCount":3},"licensingHub":{"included":true}}'))}`)
+    expect(hydrateFromUrl()).toBe('loaded')
+    const o = useInputStore().managementDomain.overrides!
+    expect(o.supervisor).toEqual({ included: true, size: 'xlarge', nodeCount: 3 })
+    expect(o.licensingHub).toEqual({ included: true })
+  })
+  it('an unknown supervisor size is stripped, not fatal', () => {
+    at(`?c=${enc(md('{"supervisor":{"included":true,"size":"huge"}}'))}`)
+    expect(hydrateFromUrl()).toBe('loaded')
+    expect(useInputStore().managementDomain.overrides!.supervisor).toEqual({ included: true })
+  })
+})

@@ -51,6 +51,8 @@ export type MgmtApplianceCategory =
   | 'ssp'
   | 'vcfmsControl'   // VCF Management Services runtime — control plane nodes (new in 9.1)
   | 'vcfmsWorker'    // VCF Management Services runtime — worker nodes (new in 9.1)
+  | 'supervisor'     // Management Domain Supervisor (9.1.2 only)
+  | 'licensingHub'   // vDefend and AVI Licensing Hub (9.1.2 only)
 
 // Categories that may appear in ApplianceLine but are NOT user-overridable.
 // Includes SDDC Manager (always-on) and the validated-solution outputs.

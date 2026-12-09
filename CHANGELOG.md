@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- 9.1.2 adds the Management Domain Supervisor (Tiny to Xlarge, 1 or 3 nodes) and the vDefend/AVI Licensing Hub (6 vCPU, 12 GB, 256 GB) as optional appliances, excluded by default and ignored for 9.1.0. In 9.1.2 the cloud ransomware recovery and cross-cloud mobility solutions are hidden and not sized (the workbook dropped them); their stored values return when you switch back to 9.1.0. Fleet Disaster Recovery is not modelled: its workbook sheet has deployment values only, no sizing.
+
 - 9.1.2 VCFMS workers follow the 9.1.2 workbook (v1.9.1.200): per-node CPU/RAM/disk by deployment model and size, and a node count driven by Day-N overhead. New inputs (9.1.2 only, default off): log management (size and replicas, 1-19) and real-time metrics. The vRLI appliance is hidden in 9.1.2 because log management now runs on the workers. Verified against 56 workbook scenarios recalculated in LibreOffice. 9.1.0 results do not change.
 
 - VCFMS worker tier follows the workbook: 3 nodes in Simple mode, and in HA/Stretch 3 (Small, Medium) or 4 (Large). It no longer fans out from 1. Each worker tier also carries its runtime data volume (Small 2600 / Medium 3000 / Large 3702 GB), which adds storage demand: the Standard Simple management domain now sizes to 6 hosts (was 4). Uses the 9.1.0 workbook (v1.9.1.001) values (9.1.0). 9.1.2 has its own model (see above).

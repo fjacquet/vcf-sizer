@@ -49,7 +49,7 @@ const ALL_CATEGORIES: readonly MgmtApplianceCategory[] = [
   'vcenter', 'nsxManager', 'nsxEdge', 'aviLb',
   'vrops', 'vropsCollector', 'vrli', 'vrni', 'vrniCollector',
   'automation', 'fleetManager', 'identityBroker', 'ssp',
-  'vcfmsControl', 'vcfmsWorker',
+  'vcfmsControl', 'vcfmsWorker', 'supervisor', 'licensingHub',
 ]
 
 function applyHaFanout(
@@ -115,6 +115,8 @@ export function calcAppliances(config: ManagementDomainConfig, version: VcfVersi
     if (!merged.included) continue
     // 9.1.2: log management runs on the VCFMS workers, there is no vrli appliance.
     if (version === '9.1.2' && category === 'vrli') continue
+    // Supervisor and Licensing Hub exist only in the 9.1.2 workbook.
+    if (version !== '9.1.2' && (category === 'supervisor' || category === 'licensingHub')) continue
 
     // Fleet Manager is a singleton — skip HA fanout (MGMT-04 invariant).
     // An explicit worker nodeCount override is a base count, fanned out like other tiers.

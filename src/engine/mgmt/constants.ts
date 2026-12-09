@@ -119,6 +119,19 @@ export const VCFMS_WORKER_NODES: Record<string, number> = { small: 3, medium: 3,
 // Extra runtime data volume for the whole worker tier, First Instance (workbook M21).
 export const VCFMS_WORKER_RUNTIME_DISK_GB: Record<string, number> = { small: 2600, medium: 3000, large: 3702 }
 
+// 9.1.2 only. Supervisor: workbook "Static Reference Tables" R399-R416 (CPU, RAM, disk 48 GB).
+const SUPERVISOR: Record<string, ApplianceSpec> = {
+  tiny:   { cores: 2,  ramGB: 8,  diskGB: 48 },
+  small:  { cores: 4,  ramGB: 16, diskGB: 48 },
+  medium: { cores: 8,  ramGB: 24, diskGB: 48 },
+  large:  { cores: 16, ramGB: 32, diskGB: 48 },
+  xlarge: { cores: 32, ramGB: 64, diskGB: 48 },
+}
+// vDefend and AVI Licensing Hub: one fixed spec (R309-R312, "SSP License").
+const LICENSING_HUB: Record<string, ApplianceSpec> = {
+  medium: { cores: 6, ramGB: 12, diskGB: 256 },
+}
+
 // ─── Always-on appliances (no size variants) ──────────────────────────────
 
 export const SDDC_MANAGER_SPEC: ApplianceSpec = { cores: 4, ramGB: 16, diskGB: 914 }
@@ -161,6 +174,8 @@ const TABLES: Partial<Record<MgmtApplianceCategory, Record<string, ApplianceSpec
   ssp: SSP,
   vcfmsControl: VCFMS_CONTROL,
   vcfmsWorker: VCFMS_WORKER,
+  supervisor: SUPERVISOR,
+  licensingHub: LICENSING_HUB,
 }
 
 // ─── 9.1.2 overrides ──────────────────────────────────────────────────────

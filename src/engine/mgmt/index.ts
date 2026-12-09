@@ -100,12 +100,17 @@ export function calcManagementFull(
   wlds: readonly WorkloadDomainConfig[],
   version: VcfVersion = '9.1',
 ): MgmtDomainResult {
+  // The 9.1.2 workbook dropped the cloud ransomware and cross-cloud mobility
+  // solutions: ignore them there (the stored values stay for a switch back to 9.1.0).
+  const vs0 = config.validatedSolutions ?? DEFAULT_VALIDATED_SOLUTIONS
+  const vs = version === '9.1.2'
+    ? { ...vs0, ransomwareCloud: { included: false }, crossCloudMobility: { included: false } }
+    : vs0
+  config = { ...config, validatedSolutions: vs }
+
   // Step 1-3: appliance resolution
   const baseAppliances = calcAppliances(config, version)
-  const validatedLines = calcValidatedSolutions(
-    config.validatedSolutions ?? DEFAULT_VALIDATED_SOLUTIONS,
-    config.deploymentMode,
-  )
+  const validatedLines = calcValidatedSolutions(vs, config.deploymentMode)
   const appliances = [...baseAppliances, ...validatedLines]
   const wldOverhead = calcWldOverhead(wlds, version)
 

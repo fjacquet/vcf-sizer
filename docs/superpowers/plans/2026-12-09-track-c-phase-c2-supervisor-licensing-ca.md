@@ -68,3 +68,12 @@
 - [ ] Step 1: failing tests: share-link round trip for the new fields; absent = excluded; legacy values survive a 9.1.2 -> 9.1.0 switch.
 - [ ] Step 2: implement per Decisions 1 and 2; labelled controls, fieldset/legend, a11y parity with Track B.
 - [ ] Step 3: CHANGELOG (Fleet DR not modelled, and why), vitest/build/lint, final fresh Opus review, rulings in the wrap-up.
+
+## As built (rulings, after execution)
+
+- User decisions: keep legacy validated solutions for 9.1.0 and hide/ignore in 9.1.2; Fleet DR not modelled (note in CHANGELOG).
+- **Operations CA:** in "Management Domain Sizing" J24 the CA input (E32) only turns VCF Operations on, with the same node counts as a plain Operations include. It has no distinct sizing, so it is not modelled.
+- **License Server (2/4/12):** applies to the 9.1.0 sheet as well (pre-existing gap), not a 9.1.2 change. Deferred.
+- Supervisor nodes: UI slider allows 1 or 3 (min 1, max 3, step 2); the engine accepts any count from a hand-made link.
+- Licensing hub: fixed spec, UI shows only the checkbox.
+- 9.1.2 ignores `ransomwareCloud` / `crossCloudMobility` inside `calcManagementFull`, so validation warnings count consistently.
