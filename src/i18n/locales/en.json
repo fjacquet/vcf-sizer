@@ -288,7 +288,8 @@
       "logs": "Log management",
       "logsOff": "Off",
       "replicas": "Log replicas",
-      "rtm": "Real-time metrics"
+      "rtm": "Real-time metrics",
+      "vrliDropped": "vRLI does not exist in 9.1.2, so the profile's VCF Operations for Logs is not counted. Pick a log management size to size logs."
     },
     "optionalAppliances": {
       "title": "Optional appliances",
@@ -331,6 +332,7 @@
       }
     },
     "sizingTable": {
+      "workerDiskNote": "VCF Services worker disk includes the runtime volume (Small 2600, Medium 3000, Large 3702 GB in 9.1.0; log and metrics storage in 9.1.2), not only the per-node disks.",
       "title": "Management appliances",
       "wldOverheadTitle": "Workload-domain overhead (auto-derived)",
       "category": "Component",
@@ -557,6 +559,9 @@
     "dedicatedHostCount": "Dedicated host count",
     "architecture": "Architecture",
     "vcfVersion": "VCF version",
+    "vcfmsLogs": "Log management",
+    "vcfmsLogReplicas": "Log replicas",
+    "vcfmsRtm": "Real-time metrics",
     "totalVcpuRequired": "Total physical cores required",
     "totalRamRequired": "Total RAM required",
     "totalVcpu": "Total vCPU",

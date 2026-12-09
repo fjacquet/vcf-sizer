@@ -288,7 +288,8 @@
       "logs": "Log-Management",
       "logsOff": "Aus",
       "replicas": "Log-Replikate",
-      "rtm": "Echtzeitmetriken"
+      "rtm": "Echtzeitmetriken",
+      "vrliDropped": "vRLI gibt es in 9.1.2 nicht, daher wird VCF Operations for Logs des Profils nicht gezahlt. Waehlen Sie eine Groesse der Protokollverwaltung, um Protokolle zu dimensionieren."
     },
     "optionalAppliances": {
       "title": "Optionale Appliances",
@@ -331,6 +332,7 @@
       }
     },
     "sizingTable": {
+      "workerDiskNote": "Der Datentraeger der VCF-Services-Worker enthaelt das Runtime-Volume (Small 2600, Medium 3000, Large 3702 GB in 9.1.0; Protokoll- und Metrikspeicher in 9.1.2), nicht nur die Datentraeger pro Knoten.",
       "title": "Management-Appliances",
       "wldOverheadTitle": "Workload-Domain-Overhead (auto-abgeleitet)",
       "category": "Komponente",
@@ -557,6 +559,9 @@
     "dedicatedHostCount": "Dedizierte Hostanzahl",
     "architecture": "Architektur",
     "vcfVersion": "VCF-Version",
+    "vcfmsLogs": "Protokollverwaltung",
+    "vcfmsLogReplicas": "Protokoll-Replikate",
+    "vcfmsRtm": "Echtzeit-Metriken",
     "totalVcpuRequired": "Physische Kerne gesamt erforderlich",
     "totalRamRequired": "Gesamt RAM erforderlich",
     "totalVcpu": "Gesamt vCPU",
