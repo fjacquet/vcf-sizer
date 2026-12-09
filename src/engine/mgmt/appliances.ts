@@ -131,6 +131,8 @@ export function calcAppliances(config: ManagementDomainConfig, version: VcfVersi
       ? merged.nodeCount
       : category === 'licensingHub'
         ? 1   // single fixed appliance; ignore a nodeCount from a hand-made link
+      : category === 'supervisor'
+        ? (merged.nodeCount >= 2 ? 3 : 1)   // workbook offers 1 or 3 only; no HA fan-out
       : category === 'vcfmsWorker' && ovr?.nodeCount === undefined
         ? (w912?.nodeCount ?? vcfmsWorkerCount(merged.size, mode))
         : applyHaFanout(category, merged.nodeCount, mode)

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- 9.1.2 Supervisor node count is 1 or 3 only: a typed 2 (or any value from 2 up) is sized as 3 nodes.
+
 ### Added (follow-ups to the 9.1.2 worker model)
 
 - Markdown and PPTX exports list the log management size, replicas and real-time metrics inputs when the version is 9.1.2.
