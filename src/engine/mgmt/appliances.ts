@@ -3,7 +3,7 @@
 //
 // Walks all 15 user-overridable categories: profile default → merge override
 // → apply HA fanout (×3 for nsxManager/vrops/automation/vrli/vcfmsControl
-//   in HA/Stretch; vcfmsWorker count comes from its size table)
+//   in HA/Stretch; vcfmsWorker count: 9.1.0 size table, 9.1.2 calcVcfmsWorkers)
 // → multiply per-node specs by nodeCount → emit ApplianceLine.
 // Always-on: SDDC Manager + Fleet Manager.
 // Validated solutions handled by calcValidatedSolutions().
@@ -42,7 +42,7 @@ const HA_FANOUT_CATEGORIES: ReadonlySet<MgmtApplianceCategory> = new Set<MgmtApp
   // VCF Management Services control tier runs as a 3-node cluster under
   // HA/stretch, same fan-out pattern as NSX Manager/vROps.
   'vcfmsControl',
-  'vcfmsWorker', // only for an explicit nodeCount override; the default follows vcfmsWorkerCount
+  'vcfmsWorker', // only for an explicit nodeCount override; the default is computed (vcfmsWorkerCount / calcVcfmsWorkers)
 ])
 
 const ALL_CATEGORIES: readonly MgmtApplianceCategory[] = [

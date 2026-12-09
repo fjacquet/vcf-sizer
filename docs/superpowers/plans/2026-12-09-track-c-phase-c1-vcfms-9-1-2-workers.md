@@ -81,3 +81,11 @@ In 9.1.2 log management and real-time metrics are worker overhead, not separate 
 - [ ] Step 1: failing tests: share-link round trip, absent = off, invalid rejects; store passes the inputs; markdown row appears.
 - [ ] Step 2: implement; a11y: fieldset/legend, labelled controls.
 - [ ] Step 3: update the `version.vcfmsNote` text (9.1.2 now has its own model), CHANGELOG, run vitest/build/lint, final fresh Opus review, rulings in the wrap-up.
+
+## As built (rulings, after execution)
+
+- Decisions answered by the user: hide vrli in 9.1.2 and add a log toggle (yes); real-time metrics toggle (yes).
+- Config fields are `vcfmsLogs` / `vcfmsLogReplicas` / `vcfmsRtm`; tables live in `vcfmsWorkers.ts`.
+- Golden scenarios: 56, recalculated with LibreOffice headless; all pass.
+- Override `nodeCount` on a 9.1.2 worker stays a base count (hand-made links only); no UI row sets it.
+- Deferred: Markdown/PPTX exports do not list the log/RTM inputs (appliance totals do include their effect); fr/de/it unaccented; no hint when switching 9.1.0 to 9.1.2 drops vRLI capacity.
