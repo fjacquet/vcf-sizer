@@ -17,7 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- VCFMS worker tier follows the workbook: 3 nodes in Simple mode, and in HA/Stretch 3 (Small, Medium) or 4 (Large). It no longer fans out from 1. Each worker tier also carries its runtime data volume (Small 2600 / Medium 3000 / Large 3702 GB), which adds storage demand: the Standard Simple management domain now sizes to 6 hosts (was 4). Applies to both 9.1.0 and 9.1.2.
+- VCFMS worker tier follows the workbook: 3 nodes in Simple mode, and in HA/Stretch 3 (Small, Medium) or 4 (Large). It no longer fans out from 1. Each worker tier also carries its runtime data volume (Small 2600 / Medium 3000 / Large 3702 GB), which adds storage demand: the Standard Simple management domain now sizes to 6 hosts (was 4). Uses the 9.1.0 workbook (v1.9.1.001) values for both versions. The 9.1.2 workbook (v1.9.1.200) sizes workers from Day-N overhead (log management, real-time metrics, software depot, identity broker) with different per-node CPU/RAM; that model is a later update.
 - vSAN ESA RAID-5 multiplier unchanged (1.5x at 3-5 hosts, 1.25x from 6): Broadcom KB 405876, 463825 and 444255 confirm 4+1 at 6 hosts, so the workbook's ">=7" is not adopted.
 
 ### Fixed
