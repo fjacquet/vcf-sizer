@@ -13,7 +13,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- VCF version selector (9.1.0 or 9.1.2) in the topology step. 9.1.2 uses the new vCenter, Automation, vRNI and SSP sizes from workbook v1.9.1.200. Share links carry the version; links made before this change load as 9.1.0 so their numbers do not change. VCFMS worker sizing still uses 9.1.0 values.
+- VCF version selector (9.1.0 or 9.1.2) in the topology step. 9.1.2 uses the new vCenter, Automation, vRNI and SSP sizes from workbook v1.9.1.200. Share links carry the version; links made before this change load as 9.1.0 so their numbers do not change. 
+
+### Changed
+
+- VCFMS worker tier follows the workbook: 3 nodes in Simple mode, and in HA/Stretch 3 (Small, Medium) or 4 (Large). It no longer fans out from 1. Each worker tier also carries its runtime data volume (Small 2600 / Medium 3000 / Large 3702 GB), which adds storage demand: the Standard Simple management domain now sizes to 6 hosts (was 4). Applies to both 9.1.0 and 9.1.2.
+- vSAN ESA RAID-5 multiplier unchanged (1.5x at 3-5 hosts, 1.25x from 6): Broadcom KB 405876, 463825 and 444255 confirm 4+1 at 6 hosts, so the workbook's ">=7" is not adopted.
 
 ### Fixed
 

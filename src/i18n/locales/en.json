@@ -122,7 +122,7 @@
     "label": "VCF version",
     "v910": "9.1.0",
     "v912": "9.1.2",
-    "vcfmsNote": "VCF Management Services worker sizing uses 9.1.0 values for both versions; the 9.1.2 model arrives in a later update.",
+    "vcfmsNote": "VCF Management Services worker sizing follows the 9.1 workbook for both versions.",
     "v911Note": "9.1.1 is not modelled separately."
   },
   "a11y": {

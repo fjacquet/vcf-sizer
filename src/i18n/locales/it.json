@@ -122,7 +122,7 @@
     "label": "Versione VCF",
     "v910": "9.1.0",
     "v912": "9.1.2",
-    "vcfmsNote": "Il dimensionamento dei worker VCF Management Services usa i valori 9.1.0 per entrambe le versioni; il modello 9.1.2 arrivera in seguito.",
+    "vcfmsNote": "Il dimensionamento dei worker VCF Management Services segue il workbook 9.1 per entrambe le versioni.",
     "v911Note": "9.1.1 non e modellata separatamente."
   },
   "a11y": {

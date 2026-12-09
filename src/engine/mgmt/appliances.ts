@@ -15,6 +15,8 @@ import {
   SDDC_MANAGER_SPEC,
   FLEET_MANAGER_SPEC,
   VALIDATED_SOLUTIONS_SPECS,
+  VCFMS_WORKER_NODES,
+  VCFMS_WORKER_RUNTIME_DISK_GB,
 } from './constants'
 import { resolveProfileEntry } from './profiles'
 import type {
@@ -36,10 +38,10 @@ const HA_FANOUT_CATEGORIES: ReadonlySet<MgmtApplianceCategory> = new Set<MgmtApp
   'vrops',
   'automation',
   'vrli',
-  // VCF Management Services runtime (9.1): both control + worker tiers run as
-  // 3-node clusters under HA/stretch, same fan-out pattern as NSX Manager/vROps.
+  // VCF Management Services control tier runs as a 3-node cluster under
+  // HA/stretch, same fan-out pattern as NSX Manager/vROps.
   'vcfmsControl',
-  'vcfmsWorker',
+  'vcfmsWorker', // only for an explicit nodeCount override; the default follows vcfmsWorkerCount
 ])
 
 const ALL_CATEGORIES: readonly MgmtApplianceCategory[] = [
@@ -58,6 +60,12 @@ function applyHaFanout(
     return baseNodeCount * 3
   }
   return baseNodeCount
+}
+
+// Workbook "Management Domain Sizing" J21: Simple = 3 workers; HA/stretch by size.
+function vcfmsWorkerCount(size: string, mode: DeploymentMode): number {
+  if (mode === 'simple') return 3
+  return VCFMS_WORKER_NODES[size] ?? 3
 }
 
 function mergeOverride(base: ProfileEntry, ovr: ApplianceOverride | undefined): ProfileEntry {
@@ -106,9 +114,12 @@ export function calcAppliances(config: ManagementDomainConfig, version: VcfVersi
     if (!merged.included) continue
 
     // Fleet Manager is a singleton — skip HA fanout (MGMT-04 invariant).
+    // An explicit worker nodeCount override is a base count, fanned out like other tiers.
     const nodeCount = category === 'fleetManager'
       ? merged.nodeCount
-      : applyHaFanout(category, merged.nodeCount, mode)
+      : category === 'vcfmsWorker' && ovr?.nodeCount === undefined
+        ? vcfmsWorkerCount(merged.size, mode)
+        : applyHaFanout(category, merged.nodeCount, mode)
     const wasOverridden = ovr !== undefined && Object.keys(ovr).length > 0
 
     if (category === 'fleetManager') {
@@ -117,7 +128,10 @@ export function calcAppliances(config: ManagementDomainConfig, version: VcfVersi
     }
 
     const spec = getApplianceSpec(category, merged.size, version)
-    lines.push(buildLine(category, spec, nodeCount, wasOverridden ? 'override' : 'profile'))
+    const line = buildLine(category, spec, nodeCount, wasOverridden ? 'override' : 'profile')
+    // Worker runtime data volume sits on top of the per-node reference disk.
+    if (category === 'vcfmsWorker') line.totalDiskGB += VCFMS_WORKER_RUNTIME_DISK_GB[merged.size] ?? 0
+    lines.push(line)
   }
 
   return lines
