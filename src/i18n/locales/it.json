@@ -122,7 +122,7 @@
     "label": "Versione VCF",
     "v910": "9.1.0",
     "v912": "9.1.2",
-    "vcfmsNote": "Il dimensionamento dei worker VCF Management Services usa il workbook 9.1.0 per entrambe le versioni; il modello 9.1.2 arrivera in seguito.",
+    "vcfmsNote": "Il dimensionamento dei worker VCF Management Services segue il workbook di ciascuna versione (9.1.0 o 9.1.2).",
     "v911Note": "9.1.1 non e modellata separatamente."
   },
   "a11y": {
@@ -281,6 +281,14 @@
       "reservePct": "Riserva %",
       "growthPct": "Crescita %",
       "hint": "Capacità riservata per il failover (Riserva %) più la crescita prevista del carico (Crescita %). I rapporti di sovrasottoscrizione si applicano al calcolo dei requisiti per host (modello N-1)."
+    },
+    "vcfmsOverhead": {
+      "title": "Overhead VCFMS (9.1.2)",
+      "hint": "In 9.1.2 la gestione dei log e le metriche in tempo reale girano sui worker VCF Management Services e ne determinano il numero.",
+      "logs": "Gestione dei log",
+      "logsOff": "Disattivata",
+      "replicas": "Repliche dei log",
+      "rtm": "Metriche in tempo reale"
     },
     "optionalAppliances": {
       "title": "Appliance opzionali",

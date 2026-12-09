@@ -308,3 +308,36 @@ describe('calcValidatedSolutions', () => {
     expect(lines[0].cores).toBe(8)
   })
 })
+
+describe('calcAppliances — VCF 9.1.2 worker model', () => {
+  const ha = () => ({ ...baseConfig(), deploymentMode: 'ha' as const })
+  const worker = (cfg: ReturnType<typeof ha>, v: '9.1' | '9.1.2' = '9.1.2') =>
+    calcAppliances(cfg, v).find(l => l.category === 'vcfmsWorker')!
+
+  it('Medium HA, no logs / RTM: 3 nodes, 36 vCPU, 72 GB, 3300 GB (workbook J23:M23)', () => {
+    const w = worker(ha())
+    expect(w.nodeCount).toBe(3)
+    expect(w.totalCores).toBe(36)
+    expect(w.totalRamGB).toBe(72)
+    expect(w.totalDiskGB).toBe(3300)
+  })
+
+  it('log management (Medium x3) + real-time metrics drive the count: 5 nodes, 120/240/5230', () => {
+    const w = worker({ ...ha(), vcfmsLogs: 'medium', vcfmsLogReplicas: 3, vcfmsRtm: true })
+    expect(w.nodeCount).toBe(5)
+    expect(w.totalCores).toBe(120)
+    expect(w.totalRamGB).toBe(240)
+    expect(w.totalDiskGB).toBe(5230)
+  })
+
+  it('9.1.2 drops the vrli appliance (log management moved onto the workers); 9.1.0 keeps it', () => {
+    expect(calcAppliances(ha(), '9.1.2').find(l => l.category === 'vrli')).toBeUndefined()
+    expect(calcAppliances(ha(), '9.1').find(l => l.category === 'vrli')).toBeDefined()
+  })
+
+  it('9.1.0 worker is unchanged by the 9.1.2 inputs', () => {
+    const w = worker({ ...ha(), vcfmsLogs: 'medium', vcfmsLogReplicas: 3, vcfmsRtm: true }, '9.1')
+    expect(w.nodeCount).toBe(3)
+    expect(w.totalCores).toBe(72)
+  })
+})

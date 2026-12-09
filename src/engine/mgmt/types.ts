@@ -131,6 +131,11 @@ export interface ManagementDomainConfig {
   overrides?: Partial<Record<MgmtApplianceCategory, ApplianceOverride>>
 
   validatedSolutions?: ValidatedSolutionsConfig
+
+  // VCF 9.1.2 only: Day-N overhead that drives the VCFMS worker count.
+  vcfmsLogs?: 'exclude' | 'small' | 'medium' | 'large'   // default 'exclude'
+  vcfmsLogReplicas?: number                                // default 3
+  vcfmsRtm?: boolean                                       // real-time metrics, default false
 }
 
 export interface ApplianceLine {

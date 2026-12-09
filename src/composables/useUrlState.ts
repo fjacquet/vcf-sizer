@@ -69,6 +69,11 @@ export const ManagementDomainSchema = z
     reservePct: z.number().min(0).max(100).default(30),
     growthPct: z.number().min(0).max(100).default(10),
 
+    // VCF 9.1.2 worker overhead (ignored for 9.1.0). Absent = off.
+    vcfmsLogs: z.enum(['exclude', 'small', 'medium', 'large']).default('exclude'),
+    vcfmsLogReplicas: z.number().int().min(1).max(19).default(3),
+    vcfmsRtm: z.boolean().default(false),
+
     // Sparse override map — empty by default.
     overrides: z
       .record(
