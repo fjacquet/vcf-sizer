@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (follow-ups to the 9.1.2 worker model)
+
+- Markdown and PPTX exports list the log management size, replicas and real-time metrics inputs when the version is 9.1.2.
+- Hint when the profile still counts vRLI in 9.1.2 (it does not exist there) and log management is off.
+- Note under the appliance table that the VCF Services worker disk includes the runtime volume.
+
 ### Accessibility
 
 - Keyboard and screen-reader pass: every form control is named (labels, fieldsets, `aria-pressed` on toggle buttons); domain tabs follow the tab pattern (arrows, Home/End, F2 to rename); confirmations use a native `<dialog>` and `window.confirm` is gone; visible focus rings; stepper exposes `aria-current`; warnings use `role=status` (errors keep `alert`); tables have captions and column scopes; charts expose a text alternative with their numbers.

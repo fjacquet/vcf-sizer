@@ -21,6 +21,7 @@ import type {
   AggregateTotals,
 } from '@/engine/types'
 import type { ApplianceLine } from '@/engine/mgmt/types'
+import { vcfmsExportRows } from './vcfmsExportRows'
 // Local type definitions matching pptxgenjs TableCell/TableRow shapes.
 // We use local types rather than importing from pptxgenjs to avoid
 // namespace resolution issues with the dynamic-import-only pattern (PPTX-15).
@@ -135,6 +136,7 @@ export function buildConfigSummaryData(
   t: (key: string) => string = (k) => k,
   unit: StorageUnit = 'TiB',
   vcfVersion?: VcfVersion,
+  mgmtCfg?: Parameters<typeof vcfmsExportRows>[0],
 ): Array<{ label: string; value: string }> {
   const fmtS = (v: number, p = 2) => formatStorage(v, unit, p)
   const isStretch = result.stretch !== null
@@ -156,6 +158,7 @@ export function buildConfigSummaryData(
     { label: t('export.networkSpeed'), value: `${domain.networkSpeedGbE} GbE` },
     { label: t('export.mgmtArch'), value: managementArchitecture },
     ...(vcfVersion ? [{ label: t('export.vcfVersion'), value: vcfVersion === '9.1' ? '9.1.0' : vcfVersion }] : []),
+    ...(vcfVersion && mgmtCfg ? vcfmsExportRows(mgmtCfg, vcfVersion, t) : []),
   ]
 }
 
@@ -801,7 +804,7 @@ export async function generatePptxReport(): Promise<void> {
     pres.addSection({ title: domain.name })
 
     // Domain: Configuration Summary
-    const configData = buildConfigSummaryData(domain, store.managementArchitecture, result, t, unit, store.vcfVersion)
+    const configData = buildConfigSummaryData(domain, store.managementArchitecture, result, t, unit, store.vcfVersion, store.managementDomain)
     const sCfg = pres.addSlide({ masterName: MASTER_NAME, sectionTitle: domain.name })
     addSlideFrame(sCfg, `${t('export.domain')}: ${domain.name}`, t('export.hostConfig'))
     modernTable(

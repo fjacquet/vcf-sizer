@@ -10,6 +10,7 @@ const calc = useCalculationStore()
 const { management } = storeToRefs(calc)
 
 const appliances = computed(() => management.value.appliances)
+const hasWorkerLine = computed(() => management.value.appliances.some(l => l.category === 'vcfmsWorker'))
 const wldOverhead = computed(() => management.value.wldOverhead)
 
 const applianceTotals = computed(() => {
@@ -89,6 +90,7 @@ function categoryLabel(line: ApplianceLine): string {
         </tfoot>
       </table>
     </div>
+    <p v-if="hasWorkerLine" class="text-xs text-gray-500 dark:text-gray-400">{{ t('mgmt.sizingTable.workerDiskNote') }}</p>
 
     <!-- Workload-domain overhead table (auto-derived) -->
     <div v-if="wldOverhead.length > 0" class="space-y-2">

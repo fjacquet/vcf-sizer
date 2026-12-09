@@ -388,4 +388,19 @@ describe('generateMarkdownReport — VCF version', () => {
     input.vcfVersion = label === '9.1.0' ? '9.1' : '9.1.2'
     expect(generateMarkdownReport()).toContain(`| export.vcfVersion | ${label} |`)
   })
+  it('lists log management and real-time metrics inputs in 9.1.2', () => {
+    const input = useInputStore()
+    input.vcfVersion = '9.1.2'
+    input.managementDomain.vcfmsLogs = 'medium'
+    input.managementDomain.vcfmsRtm = true
+    const report = generateMarkdownReport()
+    expect(report).toContain('| export.vcfmsLogs | medium |')
+    expect(report).toContain('| export.vcfmsLogReplicas | 3 |')
+    expect(report).toContain('| export.vcfmsRtm | export.yes |')
+  })
+  it('omits the VCFMS overhead inputs in 9.1.0', () => {
+    const input = useInputStore()
+    input.vcfVersion = '9.1'
+    expect(generateMarkdownReport()).not.toContain('export.vcfmsLogs')
+  })
 })

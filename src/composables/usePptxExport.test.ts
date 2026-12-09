@@ -953,4 +953,17 @@ describe('buildConfigSummaryData — VCF version row', () => {
     const rows = buildConfigSummaryData(store.workloadDomains[0], store.managementArchitecture, calc.domainResults[0], t)
     expect(rows.some(r => r.label === 'export.vcfVersion')).toBe(false)
   })
+  it('adds the VCFMS overhead rows for 9.1.2 when the management config is passed', () => {
+    const store = useInputStore()
+    const calc = useCalculationStore()
+    const rows = buildConfigSummaryData(store.workloadDomains[0], store.managementArchitecture, calc.domainResults[0], t, 'TiB', '9.1.2', { vcfmsLogs: 'small', vcfmsRtm: true })
+    expect(rows).toContainEqual({ label: 'export.vcfmsLogs', value: 'small' })
+    expect(rows).toContainEqual({ label: 'export.vcfmsRtm', value: 'export.yes' })
+  })
+  it('adds no VCFMS rows for 9.1.0', () => {
+    const store = useInputStore()
+    const calc = useCalculationStore()
+    const rows = buildConfigSummaryData(store.workloadDomains[0], store.managementArchitecture, calc.domainResults[0], t, 'TiB', '9.1', { vcfmsLogs: 'small' })
+    expect(rows.some(r => r.label === 'export.vcfmsLogs')).toBe(false)
+  })
 })

@@ -288,7 +288,8 @@
       "logs": "Gestion des journaux",
       "logsOff": "Desactivee",
       "replicas": "Replicas de journaux",
-      "rtm": "Metriques temps reel"
+      "rtm": "Metriques temps reel",
+      "vrliDropped": "vRLI n'existe pas en 9.1.2: le VCF Operations for Logs du profil n'est donc pas compte. Choisissez une taille de gestion des journaux pour les dimensionner."
     },
     "optionalAppliances": {
       "title": "Appliances optionnelles",
@@ -331,6 +332,7 @@
       }
     },
     "sizingTable": {
+      "workerDiskNote": "Le disque des workers VCF Services inclut le volume d'execution (Small 2600, Medium 3000, Large 3702 Go en 9.1.0; stockage des journaux et metriques en 9.1.2), pas seulement les disques par noeud.",
       "title": "Appliances de gestion",
       "wldOverheadTitle": "Surcoût domaine de charge (auto-dérivé)",
       "category": "Composant",
@@ -557,6 +559,9 @@
     "dedicatedHostCount": "Nombre d'hotes dedies",
     "architecture": "Architecture",
     "vcfVersion": "Version VCF",
+    "vcfmsLogs": "Gestion des journaux",
+    "vcfmsLogReplicas": "Replicas de journaux",
+    "vcfmsRtm": "Metriques temps reel",
     "totalVcpuRequired": "Total des coeurs physiques requis",
     "totalRamRequired": "Total RAM requise",
     "totalVcpu": "Total vCPU",

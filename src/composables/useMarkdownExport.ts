@@ -9,6 +9,7 @@ import { useUiStore } from '@/stores/uiStore'
 import { i18n } from '@/i18n'
 import { formatStorage } from '@/utils/formatStorage'
 import type { ApplianceLine } from '@/engine/mgmt/types'
+import { vcfmsExportRows } from './vcfmsExportRows'
 
 // P6.1: Render an ApplianceLine[] as an 8-column markdown table with a totals footer.
 // Mirrors the layout of MgmtSizingTable.vue (P4.5) for downloadable parity.
@@ -79,6 +80,7 @@ export function generateMarkdownReport(): string {
     `|-----------|-------|`,
     `| ${t('export.architecture')} | ${store.managementArchitecture} |`,
     `| ${t('export.vcfVersion')} | ${store.vcfVersion === '9.1' ? '9.1.0' : store.vcfVersion} |`,
+    ...vcfmsExportRows(store.managementDomain, store.vcfVersion, t).map(r => `| ${r.label} | ${r.value} |`),
     `| ${t('export.storageType')} | ${store.managementDomain.storageType ?? 'vsan-esa'} |`,
     // P5.5: deployment mode is now relevant for the mgmt section (auto-synced from WLDs)
     `| ${t('export.deploymentMode')} | ${store.managementDomain.deploymentMode} |`,

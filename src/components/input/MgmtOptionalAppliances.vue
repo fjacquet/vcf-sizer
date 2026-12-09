@@ -67,6 +67,9 @@ const LOG_OPTIONS = ['exclude', 'small', 'medium', 'large'] as const
 const logs = computed(() => input.managementDomain.vcfmsLogs ?? 'exclude')
 const logReplicas = computed(() => input.managementDomain.vcfmsLogReplicas ?? 3)
 const rtm = computed(() => input.managementDomain.vcfmsRtm ?? false)
+// vRLI is ignored in 9.1.2: warn when the profile still counts it and logs are off.
+const vrliState = applianceState('vrli')
+const vrliDropped = computed(() => is912.value && vrliState.value.included && logs.value === 'exclude')
 
 const states = CATEGORIES.map(c => ({
   spec: c,
@@ -143,6 +146,7 @@ const sspIncluded = computed(() => {
       <fieldset v-if="is912" class="p-2 border border-gray-100 dark:border-gray-800 rounded space-y-2">
         <legend class="text-sm font-medium text-gray-900 dark:text-gray-100 px-1">{{ t('mgmt.vcfmsOverhead.title') }}</legend>
         <p class="text-xs text-gray-500 dark:text-gray-400">{{ t('mgmt.vcfmsOverhead.hint') }}</p>
+        <p v-if="vrliDropped" class="text-xs text-amber-700 dark:text-amber-400" role="note">{{ t('mgmt.vcfmsOverhead.vrliDropped') }}</p>
         <div class="flex flex-wrap items-center gap-3">
           <label class="flex items-center gap-2 text-sm">
             <span>{{ t('mgmt.vcfmsOverhead.logs') }}</span>
