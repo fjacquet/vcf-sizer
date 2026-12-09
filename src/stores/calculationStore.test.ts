@@ -339,3 +339,19 @@ describe('calculationStore — vcfVersion', () => {
     expect(calc.management.totalDiskGB).not.toBe(d912)
   })
 })
+
+describe('calculationStore — hidden validated solutions survive a version round trip', () => {
+  it('9.1.0 → 9.1.2 → 9.1.0 sizes ransomwareCloud again and never edits the stored flag', () => {
+    const input = useInputStore()
+    const calc = useCalculationStore()
+    const cats = () => calc.management.appliances.map(l => l.category)
+    input.managementDomain.validatedSolutions!.ransomwareCloud = { included: true }
+    input.vcfVersion = '9.1'
+    expect(cats()).toContain('ransomwareCloud')
+    input.vcfVersion = '9.1.2'
+    expect(cats()).not.toContain('ransomwareCloud')
+    expect(input.managementDomain.validatedSolutions!.ransomwareCloud.included).toBe(true)
+    input.vcfVersion = '9.1'
+    expect(cats()).toContain('ransomwareCloud')
+  })
+})

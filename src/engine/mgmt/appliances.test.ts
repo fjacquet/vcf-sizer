@@ -369,6 +369,10 @@ describe('calcAppliances — Supervisor and Licensing Hub (9.1.2 only)', () => {
     const l = line(cfg({ licensingHub: { included: true, nodeCount: 5 } }), 'licensingHub', '9.1.2')!
     expect(l.nodeCount).toBe(1)
   })
+  it.each([[1, 1], [2, 3], [3, 3], [7, 3]])('Supervisor count %i is treated as %i (single or 3-node only)', (given, expected) => {
+    const l = line(cfg({ supervisor: { included: true, size: 'medium', nodeCount: given } }), 'supervisor', '9.1.2')!
+    expect(l.nodeCount).toBe(expected)
+  })
   it('9.1.0 ignores both even when a link includes them', () => {
     const c = cfg({ supervisor: { included: true, size: 'small', nodeCount: 3 }, licensingHub: { included: true } })
     expect(line(c, 'supervisor', '9.1')).toBeUndefined()
