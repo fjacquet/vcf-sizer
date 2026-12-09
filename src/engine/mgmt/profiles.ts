@@ -34,6 +34,8 @@ const LAB: ProfileMap = {
   // is applied in appliances.ts based on deployment mode.
   vcfmsControl:   { included: true,  size: 'small',  nodeCount: 1 },
   vcfmsWorker:    { included: true,  size: 'small',  nodeCount: 1 },
+  supervisor:     { included: false, size: 'medium', nodeCount: 3 },
+  licensingHub:   { included: false, size: 'medium', nodeCount: 1 },
 }
 
 const STANDARD: ProfileMap = {
@@ -52,6 +54,8 @@ const STANDARD: ProfileMap = {
   ssp:            { included: false, size: 'medium', nodeCount: 1 },
   vcfmsControl:   { included: true,  size: 'medium', nodeCount: 1 },
   vcfmsWorker:    { included: true,  size: 'medium', nodeCount: 1 },
+  supervisor:     { included: false, size: 'medium', nodeCount: 3 },
+  licensingHub:   { included: false, size: 'medium', nodeCount: 1 },
 }
 
 const LARGE: ProfileMap = {
@@ -70,6 +74,8 @@ const LARGE: ProfileMap = {
   ssp:            { included: false, size: 'medium', nodeCount: 1 },
   vcfmsControl:   { included: true,  size: 'large',  nodeCount: 1 },
   vcfmsWorker:    { included: true,  size: 'large',  nodeCount: 1 },
+  supervisor:     { included: false, size: 'medium', nodeCount: 3 },
+  licensingHub:   { included: false, size: 'medium', nodeCount: 1 },
 }
 
 export const PROFILES: Record<MgmtProfile, ProfileMap> = {

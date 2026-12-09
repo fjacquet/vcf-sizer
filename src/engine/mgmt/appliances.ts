@@ -1,7 +1,7 @@
 // VCF 9.x Management Domain — appliance resolution
 // Pure TypeScript — ZERO Vue imports allowed in this file (CALC-01)
 //
-// Walks all 15 user-overridable categories: profile default → merge override
+// Walks all 17 user-overridable categories: profile default → merge override
 // → apply HA fanout (×3 for nsxManager/vrops/automation/vrli/vcfmsControl
 //   in HA/Stretch; vcfmsWorker count: 9.1.0 size table, 9.1.2 calcVcfmsWorkers)
 // → multiply per-node specs by nodeCount → emit ApplianceLine.
@@ -49,7 +49,7 @@ const ALL_CATEGORIES: readonly MgmtApplianceCategory[] = [
   'vcenter', 'nsxManager', 'nsxEdge', 'aviLb',
   'vrops', 'vropsCollector', 'vrli', 'vrni', 'vrniCollector',
   'automation', 'fleetManager', 'identityBroker', 'ssp',
-  'vcfmsControl', 'vcfmsWorker',
+  'vcfmsControl', 'vcfmsWorker', 'supervisor', 'licensingHub',
 ]
 
 function applyHaFanout(
@@ -107,7 +107,7 @@ export function calcAppliances(config: ManagementDomainConfig, version: VcfVersi
   // Always-on: SDDC Manager
   lines.push(buildLine('sddcManager', SDDC_MANAGER_SPEC, 1, 'profile'))
 
-  // 15 user-overridable categories. Fleet Manager is special (no size variants).
+  // 17 user-overridable categories. Fleet Manager is special (no size variants).
   for (const category of ALL_CATEGORIES) {
     const base = resolveProfileEntry(profile, category)
     const ovr = overrides[category]
@@ -115,6 +115,8 @@ export function calcAppliances(config: ManagementDomainConfig, version: VcfVersi
     if (!merged.included) continue
     // 9.1.2: log management runs on the VCFMS workers, there is no vrli appliance.
     if (version === '9.1.2' && category === 'vrli') continue
+    // Supervisor and Licensing Hub exist only in the 9.1.2 workbook.
+    if (version !== '9.1.2' && (category === 'supervisor' || category === 'licensingHub')) continue
 
     // Fleet Manager is a singleton — skip HA fanout (MGMT-04 invariant).
     // An explicit worker nodeCount override is a base count, fanned out like other tiers.
@@ -127,6 +129,8 @@ export function calcAppliances(config: ManagementDomainConfig, version: VcfVersi
       : undefined
     const nodeCount = category === 'fleetManager'
       ? merged.nodeCount
+      : category === 'licensingHub'
+        ? 1   // single fixed appliance; ignore a nodeCount from a hand-made link
       : category === 'vcfmsWorker' && ovr?.nodeCount === undefined
         ? (w912?.nodeCount ?? vcfmsWorkerCount(merged.size, mode))
         : applyHaFanout(category, merged.nodeCount, mode)

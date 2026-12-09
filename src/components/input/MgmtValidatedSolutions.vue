@@ -101,7 +101,7 @@ const srmSize = computed<SrmSize>(() => solutions.value.siteProtection.mgmtSize 
       </label>
 
       <!-- Ransomware Recovery cloud -->
-      <label class="flex items-start gap-2 text-sm p-3 border border-gray-100 dark:border-gray-800 rounded cursor-pointer">
+      <label v-if="input.vcfVersion !== '9.1.2'" class="flex items-start gap-2 text-sm p-3 border border-gray-100 dark:border-gray-800 rounded cursor-pointer">
         <input
           type="checkbox"
           :checked="solutions.ransomwareCloud.included"
@@ -119,7 +119,7 @@ const srmSize = computed<SrmSize>(() => solutions.value.siteProtection.mgmtSize 
       </label>
 
       <!-- Cross-Cloud Mobility / HCX -->
-      <label class="flex items-start gap-2 text-sm p-3 border border-gray-100 dark:border-gray-800 rounded cursor-pointer">
+      <label v-if="input.vcfVersion !== '9.1.2'" class="flex items-start gap-2 text-sm p-3 border border-gray-100 dark:border-gray-800 rounded cursor-pointer">
         <input
           type="checkbox"
           :checked="solutions.crossCloudMobility.included"

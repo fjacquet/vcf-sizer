@@ -12,9 +12,14 @@ const input = useInputStore()
 
 interface CategorySpec {
   key: Extract<MgmtApplianceCategory,
-    'nsxEdge' | 'aviLb' | 'vrli' | 'vrni' | 'identityBroker' | 'ssp'>
+    'nsxEdge' | 'aviLb' | 'vrli' | 'vrni' | 'identityBroker' | 'ssp' | 'supervisor' | 'licensingHub'>
   labelKey: string
   sizes: readonly string[]
+  v912Only?: boolean      // appliance exists only in the 9.1.2 workbook
+  hideSize?: boolean      // single fixed spec
+  hideNodes?: boolean     // always one node
+  nodeMax?: number        // Supervisor: 1 (single) or 3 (HA) -> max 3, step 2
+  nodeStep?: number
 }
 
 // Sizes per category — these are the keys that exist in src/engine/mgmt/constants.ts
@@ -26,6 +31,8 @@ const CATEGORIES: readonly CategorySpec[] = [
   { key: 'vrni',           labelKey: 'mgmt.optionalAppliances.categories.vrni',           sizes: ['small', 'medium', 'large', 'xlarge'] },
   { key: 'identityBroker', labelKey: 'mgmt.optionalAppliances.categories.identityBroker', sizes: ['small', 'medium', 'large'] },
   { key: 'ssp',            labelKey: 'mgmt.optionalAppliances.categories.ssp',            sizes: ['medium', 'large', 'xlarge'] },
+  { key: 'supervisor',     labelKey: 'mgmt.optionalAppliances.categories.supervisor',     sizes: ['tiny', 'small', 'medium', 'large', 'xlarge'], v912Only: true, nodeMax: 3, nodeStep: 2 },
+  { key: 'licensingHub',   labelKey: 'mgmt.optionalAppliances.categories.licensingHub',   sizes: ['medium'], v912Only: true, hideSize: true, hideNodes: true },
 ]
 
 function applianceState(cat: MgmtApplianceCategory) {
@@ -89,7 +96,7 @@ const sspIncluded = computed(() => {
 
       <template v-for="(row, idx) in states" :key="row.spec.key">
       <div
-        v-if="!(is912 && row.spec.key === 'vrli')"
+        v-if="!(is912 && row.spec.key === 'vrli') && (!row.spec.v912Only || is912)"
         class="grid grid-cols-1 md:grid-cols-[1fr_auto_12rem] gap-3 items-center p-2 border border-gray-100 dark:border-gray-800 rounded"
       >
         <label class="flex items-center gap-2 text-sm">
@@ -107,7 +114,7 @@ const sspIncluded = computed(() => {
           </span>
         </label>
 
-        <div class="flex items-center gap-2" :class="{ 'opacity-50': !row.state.value.included }">
+        <div v-if="!row.spec.hideSize" class="flex items-center gap-2" :class="{ 'opacity-50': !row.state.value.included }">
           <span class="text-xs text-gray-500 dark:text-gray-400">{{ t('mgmt.optionalAppliances.size') }}:</span>
           <select
             :aria-label="`${t(row.spec.labelKey)}: ${t('mgmt.optionalAppliances.size')}`"
@@ -120,13 +127,13 @@ const sspIncluded = computed(() => {
           </select>
         </div>
 
-        <div :class="{ 'opacity-50 pointer-events-none': !row.state.value.included }">
+        <div v-if="!row.spec.hideNodes" :class="{ 'opacity-50 pointer-events-none': !row.state.value.included }">
           <NumberSliderInput
             :model-value="row.state.value.nodeCount"
             :label="t('mgmt.optionalAppliances.nodes')"
             :min="1"
-            :max="20"
-            :step="1"
+            :max="row.spec.nodeMax ?? 20"
+            :step="row.spec.nodeStep ?? 1"
             @update:model-value="setNodeCount(idx, $event)"
           />
         </div>

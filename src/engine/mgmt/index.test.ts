@@ -295,3 +295,25 @@ describe('calcManagementFull — VCF version', () => {
       .toBe(calcManagementFull(baseConfig(), [], '9.1').totalDiskGB)
   })
 })
+
+describe('calcManagementFull — validated solutions dropped by the 9.1.2 workbook', () => {
+  const cfg = () => ({
+    ...baseConfig(),
+    validatedSolutions: {
+      siteProtection: { included: false },
+      ransomwareOnPrem: { included: false },
+      ransomwareCloud: { included: true },
+      crossCloudMobility: { included: true },
+    },
+  })
+  const cats = (v: '9.1' | '9.1.2') => calcManagementFull(cfg(), [], v).appliances.map(l => l.category)
+
+  it('9.1.0 still sizes ransomwareCloud and crossCloudMobility', () => {
+    expect(cats('9.1')).toEqual(expect.arrayContaining(['ransomwareCloud', 'crossCloudMobility']))
+  })
+  it('9.1.2 ignores them (stored values untouched)', () => {
+    expect(cats('9.1.2')).not.toContain('ransomwareCloud')
+    expect(cats('9.1.2')).not.toContain('crossCloudMobility')
+    expect(cfg().validatedSolutions.ransomwareCloud.included).toBe(true)
+  })
+})
