@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, nextTick } from 'vue'
+import { ref, computed, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useInputStore } from '@/stores/inputStore'
 import { createDefaultWorkloadDomain } from '@/engine/defaults'
@@ -61,12 +61,12 @@ function startRename(domain: WorkloadDomainConfig) {
   })
 }
 
-function commitRename(id: string) {
+function commitRename(id: string, refocus = false) {
   if (renamingId.value !== id) return  // guard against double-fire from blur+enter
   const trimmed = renameBuffer.value.trim()
   if (trimmed) input.renameDomain(id, trimmed)
   renamingId.value = null
-  focusActiveTab()
+  if (refocus) focusActiveTab()  // blur must not pull focus back from wherever the user went
 }
 
 function cancelRename() {
@@ -83,6 +83,7 @@ function hasNonDefaultData(domain: WorkloadDomainConfig): boolean {
     .some(k => domain[k] !== defaults[k])
 }
 
+const activeDomain = computed(() => input.workloadDomains[input.activeDomainIndex])
 const pendingDelete = ref<WorkloadDomainConfig | null>(null)
 
 function deleteNow(id: string) {
@@ -109,57 +110,58 @@ function cancelDelete() {
 </script>
 
 <template>
-  <div
-    role="tablist"
-    :aria-label="t('domain.tablistLabel')"
-    class="flex items-end gap-0 border-b border-gray-200 dark:border-gray-700 overflow-x-auto"
-  >
-    <div
-      v-for="(domain, index) in input.workloadDomains"
-      :key="domain.id"
-      role="presentation"
-      :class="[
-        'relative flex items-center gap-1 px-3 py-2 text-sm border-b-2 select-none whitespace-nowrap',
-        input.activeDomainIndex === index
-          ? 'border-blue-600 text-blue-700 dark:text-blue-400 font-semibold bg-white dark:bg-gray-900'
-          : 'border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:border-gray-300'
-      ]"
-    >
-      <!-- Inline rename input (replaces the tab button while editing) -->
-      <input
-        v-if="renamingId === domain.id"
-        :ref="(el) => setRenameRef(domain.id, el as HTMLInputElement)"
-        :value="renameBuffer"
-        :aria-label="t('domain.rename')"
-        class="w-24 text-sm border border-blue-400 rounded px-1 py-0.5 bg-white dark:bg-gray-900 dark:text-gray-100"
-        @input="renameBuffer = ($event.target as HTMLInputElement).value"
-        @blur="commitRename(domain.id)"
-        @keydown.enter.prevent="commitRename(domain.id)"
-        @keydown.escape.prevent="cancelRename()"
-      />
-      <button
-        v-else
-        :id="`domain-tab-${domain.id}`"
-        :ref="(el) => setTabRef(domain.id, el as HTMLButtonElement)"
-        type="button"
-        role="tab"
-        :aria-selected="input.activeDomainIndex === index"
-        :aria-controls="input.activeDomainIndex === index ? 'domain-panel' : undefined"
-        :tabindex="input.activeDomainIndex === index ? 0 : -1"
-        :title="t('domain.rename')"
-        class="max-w-32 truncate cursor-pointer"
-        @click="input.activeDomainIndex = index"
-        @dblclick.stop="startRename(domain)"
-        @keydown="onTabKeydown($event, index, domain)"
+  <div class="flex items-end gap-0 border-b border-gray-200 dark:border-gray-700 overflow-x-auto">
+    <!-- Only tabs live inside the tablist; the action buttons follow it. -->
+    <div role="tablist" :aria-label="t('domain.tablistLabel')" class="flex items-end">
+      <div
+        v-for="(domain, index) in input.workloadDomains"
+        :key="domain.id"
+        role="presentation"
+        :class="[
+          'px-3 py-2 text-sm border-b-2 select-none whitespace-nowrap',
+          input.activeDomainIndex === index
+            ? 'border-blue-600 text-blue-700 dark:text-blue-400 font-semibold bg-white dark:bg-gray-900'
+            : 'border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:border-gray-300'
+        ]"
       >
-        {{ domain.name }}
-      </button>
-      <!-- Copy domain button (DOMAIN-01) -- always visible -->
+        <!-- Inline rename input (replaces the tab button while editing) -->
+        <input
+          v-if="renamingId === domain.id"
+          :ref="(el) => setRenameRef(domain.id, el as HTMLInputElement)"
+          :value="renameBuffer"
+          :aria-label="t('domain.rename')"
+          class="w-24 text-sm border border-blue-400 rounded px-1 py-0.5 bg-white dark:bg-gray-900 dark:text-gray-100"
+          @input="renameBuffer = ($event.target as HTMLInputElement).value"
+          @blur="commitRename(domain.id)"
+          @keydown.enter.prevent="commitRename(domain.id, true)"
+          @keydown.escape.prevent="cancelRename()"
+        />
+        <button
+          v-else
+          :id="`domain-tab-${domain.id}`"
+          :ref="(el) => setTabRef(domain.id, el as HTMLButtonElement)"
+          type="button"
+          role="tab"
+          :aria-selected="input.activeDomainIndex === index"
+          :aria-controls="input.activeDomainIndex === index ? 'domain-panel' : undefined"
+          :tabindex="input.activeDomainIndex === index ? 0 : -1"
+          :title="t('domain.rename')"
+          class="max-w-32 truncate cursor-pointer"
+          @click="input.activeDomainIndex = index"
+          @dblclick.stop="startRename(domain)"
+          @keydown="onTabKeydown($event, index, domain)"
+        >
+          {{ domain.name }}
+        </button>
+      </div>
+    </div>
+    <!-- Actions for the selected domain -->
+    <div v-if="activeDomain" class="flex items-center gap-1 px-2 py-2">
       <button
         type="button"
-        class="ml-1 text-gray-400 hover:text-blue-500 dark:hover:text-blue-400 rounded"
-        :aria-label="t('domain.copyDomain', { name: domain.name })"
-        @click.stop="input.duplicateDomain(domain.id, `${domain.name} ${t('domain.copyNameSuffix')}`)"
+        class="text-gray-400 hover:text-blue-500 dark:hover:text-blue-400 rounded"
+        :aria-label="t('domain.copyDomain', { name: activeDomain.name })"
+        @click="input.duplicateDomain(activeDomain.id, `${activeDomain.name} ${t('domain.copyNameSuffix')}`)"
       >
         <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 16 16"
              fill="none" stroke="currentColor" stroke-width="1.5"
@@ -169,13 +171,12 @@ function cancelDelete() {
           <path d="M2 11V2h9" />
         </svg>
       </button>
-      <!-- Delete button — hidden when only 1 domain remains (UI-03) -->
       <button
         v-if="input.workloadDomains.length > 1"
         type="button"
-        class="ml-1 text-gray-400 hover:text-red-500 dark:hover:text-red-400 rounded"
-        :aria-label="t('domain.deleteLabel', { name: domain.name })"
-        @click.stop="requestDelete(domain)"
+        class="text-gray-400 hover:text-red-500 dark:hover:text-red-400 rounded"
+        :aria-label="t('domain.deleteLabel', { name: activeDomain.name })"
+        @click="requestDelete(activeDomain)"
       >
         <span aria-hidden="true">&times;</span>
       </button>
