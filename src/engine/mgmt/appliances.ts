@@ -18,6 +18,7 @@ import {
   VCFMS_WORKER_NODES,
   VCFMS_WORKER_RUNTIME_DISK_GB,
 } from './constants'
+import { calcVcfmsWorkers } from './vcfmsWorkers'
 import { resolveProfileEntry } from './profiles'
 import type {
   ManagementDomainConfig,
@@ -112,13 +113,22 @@ export function calcAppliances(config: ManagementDomainConfig, version: VcfVersi
     const ovr = overrides[category]
     const merged = mergeOverride(base, ovr)
     if (!merged.included) continue
+    // 9.1.2: log management runs on the VCFMS workers, there is no vrli appliance.
+    if (version === '9.1.2' && category === 'vrli') continue
 
     // Fleet Manager is a singleton — skip HA fanout (MGMT-04 invariant).
     // An explicit worker nodeCount override is a base count, fanned out like other tiers.
+    const w912 = version === '9.1.2' && category === 'vcfmsWorker'
+      ? calcVcfmsWorkers({
+          mode, size: merged.size as 'small' | 'medium' | 'large',
+          logs: config.vcfmsLogs ?? 'exclude', logReplicas: config.vcfmsLogReplicas ?? 3,
+          rtm: config.vcfmsRtm ?? false,
+        })
+      : undefined
     const nodeCount = category === 'fleetManager'
       ? merged.nodeCount
       : category === 'vcfmsWorker' && ovr?.nodeCount === undefined
-        ? vcfmsWorkerCount(merged.size, mode)
+        ? (w912?.nodeCount ?? vcfmsWorkerCount(merged.size, mode))
         : applyHaFanout(category, merged.nodeCount, mode)
     const wasOverridden = ovr !== undefined && Object.keys(ovr).length > 0
 
@@ -129,6 +139,15 @@ export function calcAppliances(config: ManagementDomainConfig, version: VcfVersi
 
     const spec = getApplianceSpec(category, merged.size, version)
     const line = buildLine(category, spec, nodeCount, wasOverridden ? 'override' : 'profile')
+    if (w912) {
+      // Workbook M23 is the whole tier's disk; per-node CPU/RAM come from the 9.1.2 tables.
+      line.cores = w912.cpuPerNode; line.ramGB = w912.ramPerNode
+      line.totalCores = w912.cpuPerNode * nodeCount
+      line.totalRamGB = w912.ramPerNode * nodeCount
+      line.totalDiskGB = w912.totalDiskGB
+      lines.push(line)
+      continue
+    }
     // Worker runtime data volume sits on top of the per-node reference disk.
     if (category === 'vcfmsWorker') line.totalDiskGB += VCFMS_WORKER_RUNTIME_DISK_GB[merged.size] ?? 0
     lines.push(line)
