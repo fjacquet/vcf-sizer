@@ -98,10 +98,9 @@ const SSP: Record<string, ApplianceSpec> = {
 
 // VCF Management Services (vcfms) — NEW in 9.1. The runtime is counted as two
 // node tiers: control-plane nodes and worker nodes. Workbook "Static Reference
-// Tables" rows R276–R306. The 9.1 "Management Domain Sizing" sheet shows each
-// worker carrying an additional ~1000 GB runtime data volume on top of the base
-// reference-table disk; we use the base table disk (100 GB) here for consistency
-// with how every other appliance spec uses its reference-table disk value.
+// Tables" rows R276–R306. Per-node disk is the reference-table value (100 GB);
+// the worker runtime data volume (First Instance, "Management Domain Sizing"
+// M21) is added at the line level in appliances.ts, not per node.
 const VCFMS_CONTROL: Record<string, ApplianceSpec> = {
   small:  { cores: 4, ramGB: 10, diskGB: 100 },
   medium: { cores: 4, ramGB: 10, diskGB: 100 },
@@ -113,6 +112,12 @@ const VCFMS_WORKER: Record<string, ApplianceSpec> = {
   medium: { cores: 24, ramGB: 48, diskGB: 100 },
   large:  { cores: 24, ramGB: 48, diskGB: 100 },
 }
+
+// Worker node count in HA/stretch, by size (workbook R292-R294). Simple = 3.
+export const VCFMS_WORKER_NODES: Record<string, number> = { small: 3, medium: 3, large: 4 }
+
+// Extra runtime data volume for the whole worker tier, First Instance (workbook M21).
+export const VCFMS_WORKER_RUNTIME_DISK_GB: Record<string, number> = { small: 2600, medium: 3000, large: 3702 }
 
 // ─── Always-on appliances (no size variants) ──────────────────────────────
 

@@ -7,7 +7,8 @@ import Decimal from 'decimal.js'
 import type { FttLevel, RaidType, DeploymentMode } from './types'
 
 // ─── vSAN ESA Adaptive RAID-5 constants ────────────────────────────────────
-// Source: Duncan Epping Yellow Bricks Jan 2024 ESA post + Broadcom KB 405876
+// Source: Duncan Epping Yellow Bricks Jan 2024 ESA post + Broadcom KB 405876, 463825, 444255
+// (6 hosts already use 4+1). The 9.1 workbook's ">=7" reading is not backed by these sources.
 // CRITICAL: Use HOST COUNT threshold (not drive count — that was raidy's OSA approach)
 // 3–5 hosts: 2+1 scheme (1.5× overhead)
 // 6+ hosts:  4+1 scheme (1.25× overhead)

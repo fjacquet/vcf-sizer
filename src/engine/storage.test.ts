@@ -8,6 +8,10 @@ describe('vsanEsaRaidOverhead — Adaptive RAID-5 thresholds (STOR-02)', () => {
     expect(r.scheme).toBe('2+1 (FTT=1 RAID-5)')
   })
 
+  it('7 hosts stay on 4+1 (1.25×): no second threshold above 6', () => {
+    expect(vsanEsaRaidOverhead(7, 1, 'raid5').multiplier).toBe(1.25)
+  })
+
   it('RAID-5 FTT=1 with 6 hosts → 4+1 scheme (multiplier=1.25)', () => {
     const r = vsanEsaRaidOverhead(6, 1, 'raid5')
     expect(r.multiplier).toBe(1.25)

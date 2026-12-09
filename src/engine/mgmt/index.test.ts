@@ -135,11 +135,11 @@ describe('calcManagementFull — vSAN ESA host count: no FTT/stretch double-coun
     expect(r.totalHosts).toBe(12)            // 6 × 2 — not the buggy 28
   })
 
-  it('Standard / Simple: storage drives 4 hosts (vSAN floor), no FTT inflation', () => {
+  it('Standard / Simple: storage drives 6 hosts (3 VCFMS workers + runtime volume), no FTT inflation', () => {
     const cfg = { ...baseConfig(), profile: 'standard' as const, deploymentMode: 'simple' as const }
     const r = calcManagementFull(cfg, [])
-    expect(r.recommendedHostCount).toBe(4)
-    expect(r.totalHosts).toBe(4)
+    expect(r.recommendedHostCount).toBe(6)
+    expect(r.totalHosts).toBe(6)
   })
 })
 
@@ -241,13 +241,14 @@ describe('calcManagementFull — workbook-parity snapshots (P6.4)', () => {
     // SDDC 4/16/914 · vCenter-M 8/30/858 · NSX-Mgr-M ×1 6/24/300 ·
     // NSX-Edge-L ×2 16/64/400 · AVI-S ×3 18/96/1536 · vROps-M ×1 8/32/274 ·
     // vRLI-M ×1 12/24/575 · vRNI-M ×1 8/32/1024 · Auto-M ×1 24/96/334 ·
-    // Fleet ×1 4/12/194 · vcfmsControl-M ×1 4/10/100 · vcfmsWorker-M ×1 24/48/100
-    // cores: 4+8+6+16+18+8+12+8+24+4+4+24 = 136
-    // ram:   16+30+24+64+96+32+24+32+96+12+10+48 = 484
-    // disk:  914+858+300+400+1536+274+575+1024+334+194+100+100 = 6609
-    expect(r.totalCores).toBe(136)
-    expect(r.totalRamGB).toBe(484)
-    expect(r.totalDiskGB).toBe(6609)
+    // Fleet ×1 4/12/194 · vcfmsControl-M ×1 4/10/100 · vcfmsWorker-M ×3 72/144/300(+3000 runtime)
+    // (workbook J21: Simple = 3 workers)
+    // cores: 4+8+6+16+18+8+12+8+24+4+4+72 = 184
+    // ram:   16+30+24+64+96+32+24+32+96+12+10+144 = 580
+    // disk:  914+858+300+400+1536+274+575+1024+334+194+100+300+3000 = 9809
+    expect(r.totalCores).toBe(184)
+    expect(r.totalRamGB).toBe(580)
+    expect(r.totalDiskGB).toBe(9809)
     expect(r.recommendedHostCount).toBeGreaterThanOrEqual(4)  // simple/HA floor
   })
 
@@ -255,15 +256,16 @@ describe('calcManagementFull — workbook-parity snapshots (P6.4)', () => {
     const cfg = { ...baseConfig(), profile: 'standard' as const, deploymentMode: 'ha' as const }
     const r = calcManagementFull(cfg, [])
 
-    // Same as Simple but NSX-Mgr, vROps, vRLI, Auto, vcfmsControl, vcfmsWorker ×3.
+    // Same as Simple but NSX-Mgr, vROps, vRLI, Auto, vcfmsControl ×3; the Medium
+    // worker tier is already 3 nodes (workbook R293), so it does not fan out again.
     // Per-line ×3 fanout adds 2× of: NSX-Mgr 6/24/300, vROps 8/32/274,
-    // vRLI 12/24/575, Auto 24/96/334, vcfmsControl 4/10/100, vcfmsWorker 24/48/100.
-    // cores delta = 2×(6+8+12+24+4+24) = 156 → 136+156 = 292
-    // ram delta   = 2×(24+32+24+96+10+48) = 468 → 484+468 = 952
-    // disk delta  = 2×(300+274+575+334+100+100) = 3366 → 6609+3366 = 9975
+    // vRLI 12/24/575, Auto 24/96/334, vcfmsControl 4/10/100.
+    // cores delta = 2×(6+8+12+24+4) = 108 → 184+108 = 292
+    // ram delta   = 2×(24+32+24+96+10) = 372 → 580+372 = 952
+    // disk delta  = 2×(300+274+575+334+100) = 3166 → 9809+3166 = 12975
     expect(r.totalCores).toBe(292)
     expect(r.totalRamGB).toBe(952)
-    expect(r.totalDiskGB).toBe(9975)
+    expect(r.totalDiskGB).toBe(12975)
     expect(r.recommendedHostCount).toBeGreaterThanOrEqual(4)
   })
 
@@ -274,7 +276,7 @@ describe('calcManagementFull — workbook-parity snapshots (P6.4)', () => {
     // Stretch uses HA fanout (×3). Host counts are PER SITE; total = ×2.
     expect(r.totalCores).toBe(292)
     expect(r.totalRamGB).toBe(952)
-    expect(r.totalDiskGB).toBe(9975)
+    expect(r.totalDiskGB).toBe(12975)
     expect(r.recommendedHostCount).toBe(6)                     // per-site (storage-driven)
     expect(r.totalHosts).toBe(12)                              // 6 × 2; ≥ 8 total floor
     expect(r.preferredSiteHosts).toBe(r.recommendedHostCount)  // P5.5: per-site

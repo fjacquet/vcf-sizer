@@ -102,7 +102,7 @@ describe('calcAppliances — Standard profile + Simple mode', () => {
     expect(lines.find(l => l.category === 'ssp')).toBeUndefined()
   })
 
-  it('emits VCFMS control + worker (Medium × 1) in Simple mode (no HA fanout)', () => {
+  it('emits VCFMS control + worker (Medium) in Simple mode (control ×1, workers 3)', () => {
     const lines = calcAppliances(baseConfig())
     const control = lines.find(l => l.category === 'vcfmsControl')!
     const worker = lines.find(l => l.category === 'vcfmsWorker')!
@@ -110,9 +110,10 @@ describe('calcAppliances — Standard profile + Simple mode', () => {
     expect(control.nodeCount).toBe(1)
     expect(control.totalCores).toBe(4)
     expect(control.totalRamGB).toBe(10)
-    expect(worker.nodeCount).toBe(1)
-    expect(worker.totalCores).toBe(24)
-    expect(worker.totalRamGB).toBe(48)
+    // Workbook: Simple = 3 workers regardless of size
+    expect(worker.nodeCount).toBe(3)
+    expect(worker.totalCores).toBe(72)
+    expect(worker.totalRamGB).toBe(144)
   })
 
   it('does not emit lines for excluded categories', () => {
@@ -158,7 +159,7 @@ describe('calcAppliances — HA fanout (mode = "ha")', () => {
     expect(vrli.nodeCount).toBe(3)
   })
 
-  it('VCFMS control + worker fan out to 3 in HA mode', () => {
+  it('VCFMS control fans out to 3 and worker count is 3 (Medium) in HA mode', () => {
     const cfg = { ...baseConfig(), deploymentMode: 'ha' as const }
     const lines = calcAppliances(cfg)
     const control = lines.find(l => l.category === 'vcfmsControl')!
@@ -167,6 +168,35 @@ describe('calcAppliances — HA fanout (mode = "ha")', () => {
     expect(control.totalCores).toBe(12)   // 4 × 3
     expect(worker.nodeCount).toBe(3)
     expect(worker.totalCores).toBe(72)    // 24 × 3
+  })
+
+  it('VCFMS worker count by size in HA: small 3, medium 3, large 4; stretch same', () => {
+    const w = (size: 'small' | 'medium' | 'large', mode: 'ha' | 'stretch' | 'simple') =>
+      calcAppliances({
+        ...baseConfig(), deploymentMode: mode,
+        overrides: { vcfmsWorker: { size } },
+      }).find(l => l.category === 'vcfmsWorker')!.nodeCount
+    expect(w('small', 'ha')).toBe(3)
+    expect(w('medium', 'ha')).toBe(3)
+    expect(w('large', 'ha')).toBe(4)
+    expect(w('large', 'stretch')).toBe(4)
+    expect(w('large', 'simple')).toBe(3)
+  })
+
+  it('VCFMS worker override nodeCount is a base count (fanned out in HA like other tiers)', () => {
+    const cfg = { ...baseConfig(), deploymentMode: 'ha' as const, overrides: { vcfmsWorker: { nodeCount: 2 } } }
+    const worker = calcAppliances(cfg).find(l => l.category === 'vcfmsWorker')!
+    expect(worker.nodeCount).toBe(6)
+  })
+
+  it('VCFMS worker line carries the runtime data volume (Small 2600 / Medium 3000 / Large 3702 GB)', () => {
+    const d = (size: 'small' | 'medium' | 'large') =>
+      calcAppliances({ ...baseConfig(), overrides: { vcfmsWorker: { size } } })
+        .find(l => l.category === 'vcfmsWorker')!
+    expect(d('medium').diskGB).toBe(100)            // per-node spec unchanged
+    expect(d('small').totalDiskGB).toBe(3 * 100 + 2600)
+    expect(d('medium').totalDiskGB).toBe(3 * 100 + 3000)
+    expect(d('large').totalDiskGB).toBe(3 * 100 + 3702)
   })
 
   it('Fleet Manager stays nodeCount=1 in HA (singleton — MGMT-04 invariant)', () => {

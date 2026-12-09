@@ -59,7 +59,7 @@ describe('resolveProfileEntry — Standard profile (Q4 default)', () => {
   it('ssp → excluded by default (Q4: OFF — opt-in only)', () => {
     expect(resolveProfileEntry('standard', 'ssp').included).toBe(false)
   })
-  it('vcfmsControl → Medium × 1, included (9.1 common runtime; HA fanout later)', () => {
+  it('vcfmsControl → Medium, included (9.1 common runtime; count set in appliances.ts)', () => {
     expect(resolveProfileEntry('standard', 'vcfmsControl')).toEqual({
       included: true, size: 'medium', nodeCount: 1,
     })
