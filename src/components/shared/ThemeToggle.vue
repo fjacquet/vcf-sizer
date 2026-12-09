@@ -32,7 +32,7 @@ function cycle(): void {
 <template>
   <button
     type="button"
-    class="flex items-center gap-1.5 px-2 py-1 text-sm rounded bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 hover:bg-gray-200 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+    class="flex items-center gap-1.5 px-2 py-1 text-sm rounded bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 hover:bg-gray-200 dark:hover:bg-gray-600 focus:ring-2 focus:ring-blue-500 transition-colors"
     :aria-label="t('ui.theme.toggle', { mode: label })"
     :title="t('ui.theme.toggle', { mode: label })"
     @click="cycle"

@@ -67,8 +67,8 @@ const vgpuMemoryGB = domainField('vgpuMemoryGB')
         :max="10240"
         :step="10"
       />
-      <div class="space-y-1">
-        <label class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ t('workload.cpuOvercommit') }}</label>
+      <label class="space-y-1">
+        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ t('workload.cpuOvercommit') }}</span>
         <select
           v-model="cpuOvercommitRatio"
           class="w-full px-2 py-1 border border-gray-300 dark:border-gray-600 rounded text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:outline-none"
@@ -78,9 +78,9 @@ const vgpuMemoryGB = domainField('vgpuMemoryGB')
           <option :value="4">4:1</option>
           <option :value="8">8:1</option>
         </select>
-      </div>
-      <div class="space-y-1">
-        <label class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ t('workload.ramOvercommit') }}</label>
+      </label>
+      <label class="space-y-1">
+        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ t('workload.ramOvercommit') }}</span>
         <select
           v-model="ramOvercommitRatio"
           class="w-full px-2 py-1 border border-gray-300 dark:border-gray-600 rounded text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:outline-none"
@@ -89,7 +89,7 @@ const vgpuMemoryGB = domainField('vgpuMemoryGB')
           <option :value="1.5">1.5:1</option>
           <option :value="2">2:1</option>
         </select>
-      </div>
+      </label>
     </div>
 
     <!-- AI / GPU Workloads (GPU-01/02/03) -->

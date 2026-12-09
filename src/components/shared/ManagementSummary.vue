@@ -20,11 +20,12 @@ const rows = [
   <section class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
     <h2 class="text-base font-semibold text-gray-900 dark:text-gray-100 mb-3">{{ t('management.label') }}</h2>
     <table class="w-full text-xs">
+      <caption class="sr-only">{{ t('management.label') }}</caption>
       <thead>
         <tr class="text-gray-500 dark:text-gray-400 border-b border-gray-100 dark:border-gray-700">
-          <th class="text-left pb-1">{{ t('management.component') }}</th>
-          <th class="text-right pb-1">{{ t('management.vcpu') }}</th>
-          <th class="text-right pb-1">{{ t('management.ramLabel') }}</th>
+          <th scope="col" class="text-left pb-1">{{ t('management.component') }}</th>
+          <th scope="col" class="text-right pb-1">{{ t('management.vcpu') }}</th>
+          <th scope="col" class="text-right pb-1">{{ t('management.ramLabel') }}</th>
         </tr>
       </thead>
       <tbody>

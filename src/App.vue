@@ -99,14 +99,21 @@ const activeDomainId = computed(
             </ul>
             <button
               class="text-amber-700 dark:text-amber-300 hover:text-amber-900 dark:hover:text-amber-100 font-bold px-1"
-              aria-label="Dismiss"
+              :aria-label="t('url.dismiss')"
               @click="ui.dismissAutoCorrection"
             >&times;</button>
           </div>
-          <DeploymentModelSelector :domain-id="activeDomainId" />
-          <StorageConfigForm :domain-id="activeDomainId" />
-          <HostSpecsForm :domain-id="activeDomainId" />
-          <WorkloadProfileForm :domain-id="activeDomainId" />
+          <div
+            id="domain-panel"
+            role="tabpanel"
+            :aria-labelledby="`domain-tab-${activeDomainId}`"
+            class="space-y-4"
+          >
+            <DeploymentModelSelector :domain-id="activeDomainId" />
+            <StorageConfigForm :domain-id="activeDomainId" />
+            <HostSpecsForm :domain-id="activeDomainId" />
+            <WorkloadProfileForm :domain-id="activeDomainId" />
+          </div>
         </div>
       </div>
       <!-- RIGHT PANE: results — always visible regardless of wizard step -->

@@ -78,6 +78,7 @@ const storageTypes = [
         :aria-label="type.value === 'vsan-max' && isStretch
           ? `${t(type.labelKey)} — ${t('warnings.vsanMaxStretchExclusion')}`
           : t(type.labelKey)"
+        :aria-pressed="storageType === type.value"
         :class="[
           'px-3 py-1.5 text-sm rounded border font-medium transition-colors',
           storageType === type.value
@@ -96,8 +97,8 @@ const storageTypes = [
     <!-- vSAN ESA options (STOR-02, STOR-04, STOR-05) -->
     <template v-if="storageType === 'vsan-esa'">
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div class="space-y-1">
-          <label class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ t('storage.fttLevel') }}</label>
+        <label class="space-y-1">
+          <span class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ t('storage.fttLevel') }}</span>
           <select
             v-model="fttLevel"
             class="w-full px-2 py-1 border border-gray-300 dark:border-gray-600 rounded text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -105,9 +106,9 @@ const storageTypes = [
             <option :value="1">FTT=1</option>
             <option :value="2">FTT=2</option>
           </select>
-        </div>
-        <div class="space-y-1">
-          <label class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ t('storage.raidType') }}</label>
+        </label>
+        <label class="space-y-1">
+          <span class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ t('storage.raidType') }}</span>
           <select
             v-model="raidType"
             class="w-full px-2 py-1 border border-gray-300 dark:border-gray-600 rounded text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -116,7 +117,7 @@ const storageTypes = [
             <option value="raid5" :disabled="fttLevel === 2">{{ t('storage.raid5') }}</option>
             <option value="raid6" :disabled="fttLevel === 1">{{ t('storage.raid6') }}</option>
           </select>
-        </div>
+        </label>
       </div>
 
       <!-- RAID scheme badge -->
@@ -170,10 +171,10 @@ const storageTypes = [
     <template v-if="storageType === 'vsan-max'">
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <!-- Profile dropdown -->
-        <div class="space-y-1">
-          <label class="text-sm font-normal text-gray-700 dark:text-gray-300">
+        <label class="space-y-1">
+          <span class="text-sm font-normal text-gray-700 dark:text-gray-300">
             {{ t('storage.vsanMaxProfile') }}
-          </label>
+          </span>
           <select
             v-model="vsanMaxProfile"
             class="w-full px-2 py-1 border border-gray-300 dark:border-gray-600 rounded text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -184,7 +185,7 @@ const storageTypes = [
             <option value="lrg">LRG — {{ fmt(150, 0) }}/node</option>
             <option value="xl">XL — {{ fmt(200, 0) }}/node</option>
           </select>
-        </div>
+        </label>
         <!-- Storage nodes slider -->
         <NumberSliderInput
           v-model="vsanMaxStorageNodes"

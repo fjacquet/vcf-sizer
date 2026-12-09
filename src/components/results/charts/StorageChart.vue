@@ -106,15 +106,19 @@ watch(() => props.storage, captureChartImage, { deep: true })
 <template>
   <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4 break-inside-avoid">
     <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">{{ t('results.charts.storage') }}</h3>
-    <div class="h-48 relative print:hidden">
-      <Bar :id="canvasId" :data="chartData" :options="chartOptions" />
+    <div
+      class="h-48 relative print:hidden"
+      role="img"
+      :aria-label="t('a11y.chart.storage', { usable: fmt(props.storage.safeUsableCapacityTiB), raw: fmt(props.storage.rawCapacityTiB) })"
+    >
+      <Bar :id="canvasId" :data="chartData" :options="chartOptions" aria-hidden="true" />
     </div>
     <!-- Print fallback: data table -->
     <table class="hidden print:table w-full text-sm border-collapse mt-2">
       <thead>
         <tr class="border-b border-gray-300">
-          <th class="text-left py-1 font-medium">{{ t('results.charts.storage') }}</th>
-          <th class="text-right py-1 font-medium">{{ unit }}</th>
+          <th scope="col" class="text-left py-1 font-medium">{{ t('results.charts.storage') }}</th>
+          <th scope="col" class="text-right py-1 font-medium">{{ unit }}</th>
         </tr>
       </thead>
       <tbody>

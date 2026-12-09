@@ -103,6 +103,7 @@ const sspIncluded = computed(() => {
         <div class="flex items-center gap-2" :class="{ 'opacity-50': !row.state.value.included }">
           <span class="text-xs text-gray-500 dark:text-gray-400">{{ t('mgmt.optionalAppliances.size') }}:</span>
           <select
+            :aria-label="`${t(row.spec.labelKey)}: ${t('mgmt.optionalAppliances.size')}`"
             :value="row.state.value.size"
             :disabled="!row.state.value.included"
             class="text-sm rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-2 py-1 disabled:opacity-50"

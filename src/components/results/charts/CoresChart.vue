@@ -86,16 +86,20 @@ watch(() => [props.required, props.available], captureChartImage, { deep: true }
 <template>
   <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4 break-inside-avoid">
     <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">{{ t('results.charts.cores') }}</h3>
-    <div class="h-48 relative print:hidden">
-      <Bar :id="canvasId" :data="chartData" :options="chartOptions" />
+    <div
+      class="h-48 relative print:hidden"
+      role="img"
+      :aria-label="t('a11y.chart.cores', { required: props.required, available: props.available })"
+    >
+      <Bar :id="canvasId" :data="chartData" :options="chartOptions" aria-hidden="true" />
     </div>
     <!-- Print fallback: data table -->
     <table class="hidden print:table w-full text-sm border-collapse mt-2">
       <thead>
         <tr class="border-b border-gray-300">
-          <th class="text-left py-1 font-medium">{{ t('results.charts.cores') }}</th>
-          <th class="text-right py-1 font-medium">{{ t('results.charts.required') }}</th>
-          <th class="text-right py-1 font-medium">{{ t('results.charts.available') }}</th>
+          <th scope="col" class="text-left py-1 font-medium">{{ t('results.charts.cores') }}</th>
+          <th scope="col" class="text-right py-1 font-medium">{{ t('results.charts.required') }}</th>
+          <th scope="col" class="text-right py-1 font-medium">{{ t('results.charts.available') }}</th>
         </tr>
       </thead>
       <tbody>

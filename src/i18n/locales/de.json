@@ -125,6 +125,13 @@
     "vcfmsNote": "Die Worker-Dimensionierung von VCF Management Services nutzt fuer beide Versionen die Werte von 9.1.0; das 9.1.2-Modell folgt spaeter.",
     "v911Note": "9.1.1 wird nicht separat abgebildet."
   },
+  "a11y": {
+    "chart": {
+      "cores": "Kerne: {required} erforderlich, {available} verfügbar",
+      "ram": "RAM: {required} GB erforderlich, {available} GB verfügbar",
+      "storage": "Speicher: {usable} sicher nutzbar von {raw} Rohkapazität"
+    }
+  },
   "topology": {
     "confirmTitle": "Topologie \u00e4ndern?",
     "confirmMessage": "Das \u00c4ndern der Topologie setzt alle Einstellungen der Workload-Dom\u00e4ne zur\u00fcck. Diese Aktion kann nicht r\u00fcckg\u00e4ngig gemacht werden.",
@@ -362,7 +369,13 @@
     "managementSection": "Management-Domain",
     "managementHostSpecs": "Management-Host-Spezifikationen",
     "copyDomain": "Dom\u00e4ne \"{name}\" kopieren",
-    "copyNameSuffix": "(Kopie)"
+    "copyNameSuffix": "(Kopie)",
+    "tablistLabel": "Workload-Domänen",
+    "rename": "Umbenennen (F2 oder Doppelklick)",
+    "deleteLabel": "Domäne \"{name}\" löschen",
+    "deleteTitle": "Domäne löschen?",
+    "deleteCta": "Löschen",
+    "deleteKeep": "Behalten"
   },
   "print": {
     "header": {
