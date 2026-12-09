@@ -106,7 +106,7 @@ function categoryLabel(key: MgmtApplianceCategory): string {
             </tr>
           </thead>
           <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
-            <tr v-for="(item, idx) in states" :key="item.row.key" class="text-gray-900 dark:text-gray-100">
+            <tr v-for="(item, idx) in states" v-show="!(input.vcfVersion === '9.1.2' && item.row.key === 'vrli')" :key="item.row.key" class="text-gray-900 dark:text-gray-100">
               <td class="px-2 py-1 font-medium">{{ categoryLabel(item.row.key) }}</td>
 
               <td class="px-2 py-1">

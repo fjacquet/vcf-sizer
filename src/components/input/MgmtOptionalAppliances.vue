@@ -54,6 +54,13 @@ function applianceState(cat: MgmtApplianceCategory) {
   })
 }
 
+// 9.1.2 has no vRLI appliance: log management runs on the VCFMS workers.
+const is912 = computed(() => input.vcfVersion === '9.1.2')
+const LOG_OPTIONS = ['exclude', 'small', 'medium', 'large'] as const
+const logs = computed(() => input.managementDomain.vcfmsLogs ?? 'exclude')
+const logReplicas = computed(() => input.managementDomain.vcfmsLogReplicas ?? 3)
+const rtm = computed(() => input.managementDomain.vcfmsRtm ?? false)
+
 const states = CATEGORIES.map(c => ({
   spec: c,
   state: applianceState(c.key),
@@ -80,9 +87,9 @@ const sspIncluded = computed(() => {
     <div class="space-y-3">
       <p class="text-xs text-gray-500 dark:text-gray-400">{{ t('mgmt.optionalAppliances.hint') }}</p>
 
+      <template v-for="(row, idx) in states" :key="row.spec.key">
       <div
-        v-for="(row, idx) in states"
-        :key="row.spec.key"
+        v-if="!(is912 && row.spec.key === 'vrli')"
         class="grid grid-cols-1 md:grid-cols-[1fr_auto_12rem] gap-3 items-center p-2 border border-gray-100 dark:border-gray-800 rounded"
       >
         <label class="flex items-center gap-2 text-sm">
@@ -124,6 +131,43 @@ const sspIncluded = computed(() => {
           />
         </div>
       </div>
+      </template>
+
+      <fieldset v-if="is912" class="p-2 border border-gray-100 dark:border-gray-800 rounded space-y-2">
+        <legend class="text-sm font-medium text-gray-900 dark:text-gray-100 px-1">{{ t('mgmt.vcfmsOverhead.title') }}</legend>
+        <p class="text-xs text-gray-500 dark:text-gray-400">{{ t('mgmt.vcfmsOverhead.hint') }}</p>
+        <div class="flex flex-wrap items-center gap-3">
+          <label class="flex items-center gap-2 text-sm">
+            <span>{{ t('mgmt.vcfmsOverhead.logs') }}</span>
+            <select
+              :value="logs"
+              class="text-sm rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-2 py-1"
+              @change="input.updateManagementDomain({ vcfmsLogs: ($event.target as HTMLSelectElement).value as typeof LOG_OPTIONS[number] })"
+            >
+              <option v-for="o in LOG_OPTIONS" :key="o" :value="o">{{ o === 'exclude' ? t('mgmt.vcfmsOverhead.logsOff') : o }}</option>
+            </select>
+          </label>
+          <label class="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              :checked="rtm"
+              class="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+              @change="input.updateManagementDomain({ vcfmsRtm: ($event.target as HTMLInputElement).checked })"
+            />
+            <span>{{ t('mgmt.vcfmsOverhead.rtm') }}</span>
+          </label>
+        </div>
+        <div v-if="logs !== 'exclude'" class="w-full md:w-72">
+          <NumberSliderInput
+            :model-value="logReplicas"
+            :label="t('mgmt.vcfmsOverhead.replicas')"
+            :min="1"
+            :max="19"
+            :step="1"
+            @update:model-value="input.updateManagementDomain({ vcfmsLogReplicas: $event })"
+          />
+        </div>
+      </fieldset>
 
       <p
         v-if="sspIncluded"

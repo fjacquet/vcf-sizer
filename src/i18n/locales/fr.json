@@ -122,7 +122,7 @@
     "label": "Version VCF",
     "v910": "9.1.0",
     "v912": "9.1.2",
-    "vcfmsNote": "Le dimensionnement des workers VCF Management Services utilise le workbook 9.1.0 pour les deux versions; le modele 9.1.2 viendra plus tard.",
+    "vcfmsNote": "Le dimensionnement des workers VCF Management Services suit le workbook de chaque version (9.1.0 ou 9.1.2).",
     "v911Note": "9.1.1 n'est pas modelise separement."
   },
   "a11y": {
@@ -281,6 +281,14 @@
       "reservePct": "Réserve %",
       "growthPct": "Croissance %",
       "hint": "Capacité réservée pour le basculement (Réserve %) plus la croissance attendue de la charge (Croissance %). Les ratios de sursouscription s'appliquent au calcul des exigences par hôte (modèle N-1)."
+    },
+    "vcfmsOverhead": {
+      "title": "Surcharge VCFMS (9.1.2)",
+      "hint": "En 9.1.2 la gestion des journaux et les metriques temps reel s'executent sur les workers VCF Management Services et determinent leur nombre.",
+      "logs": "Gestion des journaux",
+      "logsOff": "Desactivee",
+      "replicas": "Replicas de journaux",
+      "rtm": "Metriques temps reel"
     },
     "optionalAppliances": {
       "title": "Appliances optionnelles",

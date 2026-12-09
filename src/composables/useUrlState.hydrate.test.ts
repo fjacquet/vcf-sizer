@@ -87,3 +87,28 @@ describe('hydrateFromUrl vcfVersion', () => {
     expect(store.vcfVersion).toBe('9.1.2')
   })
 })
+
+describe('hydrateFromUrl 9.1.2 worker overhead inputs', () => {
+  const md = (o: string) => `{"managementDomain":${o}}`
+  it('absent = log management off, 3 replicas, RTM off', () => {
+    at(`?c=${enc(md('{}'))}`)
+    expect(hydrateFromUrl()).toBe('loaded')
+    const m = useInputStore().managementDomain
+    expect(m.vcfmsLogs).toBe('exclude')
+    expect(m.vcfmsLogReplicas).toBe(3)
+    expect(m.vcfmsRtm).toBe(false)
+  })
+  it('explicit values load', () => {
+    at(`?c=${enc(md('{"vcfmsLogs":"medium","vcfmsLogReplicas":6,"vcfmsRtm":true}'))}`)
+    expect(hydrateFromUrl()).toBe('loaded')
+    const m = useInputStore().managementDomain
+    expect([m.vcfmsLogs, m.vcfmsLogReplicas, m.vcfmsRtm]).toEqual(['medium', 6, true])
+  })
+  it.each(['"vcfmsLogs":"huge"', '"vcfmsLogReplicas":0', '"vcfmsLogReplicas":20', '"vcfmsRtm":"yes"'])(
+    'invalid %s -> rejected',
+    (f) => {
+      at(`?c=${enc(md(`{${f}}`))}`)
+      expect(hydrateFromUrl()).toBe('rejected')
+    },
+  )
+})
