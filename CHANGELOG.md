@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- VCF version selector (9.1.0 or 9.1.2) in the topology step. 9.1.2 uses the new vCenter, Automation, vRNI and SSP sizes from workbook v1.9.1.200. Share links carry the version; links made before this change load as 9.1.0 so their numbers do not change. 
+- VCF version selector (9.1.0 or 9.1.2) in the topology step. 9.1.2 uses the new vCenter, Automation, vRNI and SSP sizes from workbook v1.9.1.200. Share links carry the version; links made before this change load as 9.1.0 (their management sizing still changes through the VCFMS worker update below).
 
 ### Changed
 

@@ -113,7 +113,7 @@ export const ManagementDomainSchema = z
 export const InputStateSchema = z
   .object({
     managementArchitecture: z.enum(['colocated', 'dedicated']).default('colocated'),
-    // Absent in links made before version support -> 9.1 (so their numbers never change).
+    // Absent in links made before version support -> 9.1 (the version-specific tables stay as they were).
     // This differs on purpose from the store default (9.1.2) used by fresh sessions.
     vcfVersion: z.enum(VCF_VERSIONS as [VcfVersion, ...VcfVersion[]]).default('9.1'),
     // Factory defaults required for nested schemas — .default({}) bypasses inner field defaults (Pitfall 1)

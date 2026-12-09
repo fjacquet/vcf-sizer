@@ -29,7 +29,7 @@ Gaps to close: Simple worker count 1 -> 3; Large HA worker count 3 -> 4; runtime
 ## Global Constraints
 
 - Engine has zero Vue imports; warnings use i18n keys; `calculationStore` has no `ref()`.
-- Share-link numbers for old links must not change unless the table is 9.1.2-only (old links load as '9.1').
+- Decision (user): worker numbers apply to 9.1.0 and 9.1.2 alike, so old links' management totals change on purpose.
 - Locale text inserted, never JSON re-serialised.
 
 ## Review Focus
@@ -54,7 +54,7 @@ Gaps to close: Simple worker count 1 -> 3; Large HA worker count 3 -> 4; runtime
 
 - [ ] Step 1: failing tests: Simple/medium = 3 workers; HA/small = 3; HA/large = 4; stretch/large = 4; override nodeCount beats the rule; `included:false` = 0 lines.
 - [ ] Step 2: run, confirm RED for the right reason.
-- [ ] Step 3: implement; remove `vcfmsWorker` from `HA_FANOUT_CATEGORIES`.
+- [ ] Step 3: implement; default worker count comes from the table; `vcfmsWorker` stays in `HA_FANOUT_CATEGORIES` only for an explicit nodeCount override (treated as a base count).
 - [ ] Step 4: update the hard-coded totals in `appliances.test.ts` and `index.test.ts` to workbook-derived values; full suite green.
 - [ ] Step 5: commit.
 

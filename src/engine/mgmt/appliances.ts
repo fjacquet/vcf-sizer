@@ -2,8 +2,8 @@
 // Pure TypeScript — ZERO Vue imports allowed in this file (CALC-01)
 //
 // Walks all 15 user-overridable categories: profile default → merge override
-// → apply HA fanout (×3 for nsxManager/vrops/automation/vrli/vcfmsControl/
-//   vcfmsWorker in HA/Stretch)
+// → apply HA fanout (×3 for nsxManager/vrops/automation/vrli/vcfmsControl
+//   in HA/Stretch; vcfmsWorker count comes from its size table)
 // → multiply per-node specs by nodeCount → emit ApplianceLine.
 // Always-on: SDDC Manager + Fleet Manager.
 // Validated solutions handled by calcValidatedSolutions().

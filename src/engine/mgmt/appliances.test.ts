@@ -102,7 +102,7 @@ describe('calcAppliances — Standard profile + Simple mode', () => {
     expect(lines.find(l => l.category === 'ssp')).toBeUndefined()
   })
 
-  it('emits VCFMS control + worker (Medium × 1) in Simple mode (no HA fanout)', () => {
+  it('emits VCFMS control + worker (Medium) in Simple mode (control ×1, workers 3)', () => {
     const lines = calcAppliances(baseConfig())
     const control = lines.find(l => l.category === 'vcfmsControl')!
     const worker = lines.find(l => l.category === 'vcfmsWorker')!
@@ -159,7 +159,7 @@ describe('calcAppliances — HA fanout (mode = "ha")', () => {
     expect(vrli.nodeCount).toBe(3)
   })
 
-  it('VCFMS control + worker fan out to 3 in HA mode', () => {
+  it('VCFMS control fans out to 3 and worker count is 3 (Medium) in HA mode', () => {
     const cfg = { ...baseConfig(), deploymentMode: 'ha' as const }
     const lines = calcAppliances(cfg)
     const control = lines.find(l => l.category === 'vcfmsControl')!
