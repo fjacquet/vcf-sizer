@@ -431,7 +431,7 @@ export async function generatePptxReport(): Promise<void> {
   const fmtS = (v: number, p = 2) => formatStorage(v, unit, p)
 
   // Dynamic import — Vite code-splits this automatically (PPTX-15)
-  const PptxGenJS = (await import('pptxgenjs')).default
+  const PptxGenJS = (await import('pptxgenjs-plus')).default
   const pres = new PptxGenJS()
   pres.layout = 'LAYOUT_WIDE' // 13.33 x 7.5 inches
   pres.theme = { headFontFace: FONT, bodyFontFace: FONT }

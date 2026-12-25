@@ -125,7 +125,7 @@ The application runs entirely client-side as a Vue 3 single-page application dep
 | NFR-2 | No external API calls | Zero network requests after initial page load. All computation is local. |
 | NFR-3 | URL state under 8 KB | Compressed configuration must stay within browser URL length limits. Zod schema strips unknown keys on hydration. |
 | NFR-4 | XSS protection | All user-generated content in Markdown preview is sanitized via DOMPurify before DOM insertion. |
-| NFR-5 | Lazy-loaded heavy dependencies | `pptxgenjs`, `marked`, and `dompurify` are loaded on first use, not at startup. |
+| NFR-5 | Lazy-loaded heavy dependencies | `pptxgenjs-plus`, `marked`, and `dompurify` are loaded on first use, not at startup. |
 | NFR-6 | Automated test coverage | 313 Vitest tests covering engine calculations, composables, and store logic. All tests run in Node (no DOM). |
 | NFR-7 | Type safety | Full TypeScript coverage. `vue-tsc` type-check runs before every production build. |
 | NFR-8 | Engine purity | Engine layer (`src/engine/`) has zero Vue/Pinia imports. Pure functions with typed inputs and outputs. |
@@ -169,7 +169,7 @@ Key constraints enforced by convention:
 | URL compression | lz-string |
 | Schema validation | Zod 4 |
 | Precision math | decimal.js |
-| PPTX generation | pptxgenjs 4 |
+| PPTX generation | pptxgenjs-plus 4 |
 | Markdown rendering | marked 15 |
 | Sanitization | DOMPurify 3 |
 | Deployment | GitHub Pages (GitHub Actions on `main` branch) |

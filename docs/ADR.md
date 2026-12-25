@@ -17,8 +17,8 @@
 ## ADR-003: Dynamic Import for Heavy Libraries
 
 **Status:** Accepted
-**Context:** Libraries like pptxgenjs (~300 KB), marked, and dompurify add significant weight to the initial bundle but are only needed during export operations.
-**Decision:** Use dynamic `import()` for pptxgenjs, marked, and dompurify. They are loaded on demand when the user triggers an export action (PPTX-15 pattern).
+**Context:** Libraries like pptxgenjs-plus (~300 KB), marked, and dompurify add significant weight to the initial bundle but are only needed during export operations.
+**Decision:** Use dynamic `import()` for pptxgenjs-plus, marked, and dompurify. They are loaded on demand when the user triggers an export action (PPTX-15 pattern).
 **Consequences:** Initial bundle stays small. First export has a brief loading delay. Tree-shaking is unaffected since these are full library imports regardless.
 
 ## ADR-004: i18n in Export Composables

@@ -44,7 +44,7 @@ Compute, memory, and storage requirements across all VCF 9 deployment topologies
 | i18n | vue-i18n v11 |
 | Charts | Chart.js via vue-chartjs |
 | Build | Vite 8 |
-| Export | pptxgenjs (PPTX), marked + DOMPurify (Markdown preview) |
+| Export | pptxgenjs-plus (PPTX), marked + DOMPurify (Markdown preview) |
 | Tests | Vitest (313 tests) |
 
 ## Development

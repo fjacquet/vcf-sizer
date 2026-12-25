@@ -21,7 +21,7 @@
     "lz-string": "^1.5.0",
     "marked": "^18.4.2",
     "pinia": "^4.1.1",
-    "pptxgenjs": "^4.0.1",
+    "pptxgenjs-plus": "^4.4.2",
     "vue": "^3.5.45",
     "vue-chartjs": "^5.3.4",
     "vue-i18n": "^11.5.2",
@@ -48,7 +48,6 @@
     "vue-tsc": "^3.4.3"
   },
   "overrides": {
-    "image-size": "^2.0.4",
     "@tailwindcss/typography": {
       "postcss-selector-parser": "^6.1.6"
     }
