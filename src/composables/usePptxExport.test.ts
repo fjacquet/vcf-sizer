@@ -51,7 +51,7 @@ function resetDeckWitness() {
   deckWitness.wroteFile = false
 }
 
-vi.mock('pptxgenjs', () => {
+vi.mock('pptxgenjs-plus', () => {
   class FakeSlide {
     private record: { sectionTitle?: string; title?: string }
     background: unknown
